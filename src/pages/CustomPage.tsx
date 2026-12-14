@@ -159,11 +159,13 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
   ])
   const [count, setCount] = useState(10)
   const [consistent, setConsistent] = useState(true)
+  const [distinctNames, setDistinctNames] = useState(false)
+  const [uniqueLogins, setUniqueLogins] = useState(false)
   const [reference, setReference] = useState(todayInput)
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1_000_000_000))
   const error = validateCustom(columns, count)
   // A prévia acompanha cada mudança, como nos geradores; os dadinhos só trocam a seed.
-  const inputs = useMemo(() => ({ columns, count, reference, consistent, seed }), [columns, count, reference, consistent, seed])
+  const inputs = useMemo(() => ({ columns, count, reference, consistent, distinctNames, uniqueLogins, seed }), [columns, count, reference, consistent, distinctNames, uniqueLogins, seed])
   const settled = useDeferredValue(inputs)
   const records = useMemo<CustomRow[] | null>(() => {
     if (validateCustom(settled.columns, settled.count)) return null
@@ -173,6 +175,8 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
       seed: settled.seed,
       referenceDate: new Date(`${settled.reference}T12:00:00`),
       consistent: settled.consistent,
+      distinctNames: settled.distinctNames,
+      uniqueLogins: settled.uniqueLogins,
     })
   }, [settled])
 
@@ -188,6 +192,8 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
     ])
     setCount(10)
     setConsistent(true)
+    setDistinctNames(false)
+    setUniqueLogins(false)
     setReference(todayInput())
     onToast('Configurações e prévia limpas.')
   }
@@ -388,8 +394,14 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
           <label className="field">
             <Switch checked={consistent} label="Consistência" onChange={setConsistent} />
           </label>
+          <label className="field">
+            <Switch checked={distinctNames} label="Nomes sem homônimos" onChange={setDistinctNames} />
+          </label>
+          <label className="field">
+            <Switch checked={uniqueLogins} label="Logins únicos" onChange={setUniqueLogins} />
+          </label>
         </div>
-        <p className="muted">Misto sorteia cerca de metade das células como inválidas. Com consistência, nome, endereço, CPF e, quando os dois existem, idade e nascimento saem da mesma pessoa. Cópias repetem a coluna escolhida e datas com vínculo saem depois da data de origem; se a origem sair inválida, a dependente segue a própria regra.</p>
+        <p className="muted">Misto sorteia cerca de metade das células como inválidas. Com consistência, nome, endereço, CPF e, quando os dois existem, idade e nascimento saem da mesma pessoa. Cópias repetem a coluna escolhida e datas com vínculo saem depois da data de origem; se a origem sair inválida, a dependente segue a própria regra. Sem homônimos, nenhum nome completo se repete no lote; com logins únicos, um login repetido ganha um número no fim (joao.silva2). A exportação leva só os valores, sem as colunas de checagem.</p>
         {error ? <p className="banner bad">{error}</p> : null}
       </section>
     </div>

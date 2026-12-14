@@ -4,7 +4,7 @@
 (() => {
   // Tipos reais da Massa Personalizada (src/domain/custom.ts · COLUMN_TYPES). O teste garante que batem.
   const CATALOG = [
-    'Nome completo', 'Nome', 'Sobrenome', 'CPF', 'CNPJ', 'E-mail', 'Telefone', 'CEP', 'Endereço',
+    'Nome completo', 'Nome', 'Sobrenome', 'CPF', 'CNPJ', 'E-mail', 'Login', 'Telefone', 'CEP', 'Endereço',
     'Cidade', 'UF', 'Data de nascimento', 'Idade', 'Data', 'Data e hora', 'Número inteiro', 'Decimal',
     'Valor monetário', 'Porcentagem', 'Cor', 'Comprimento', 'Massa', 'Volume', 'Coordenada', 'Booleano', 'Status',
     'Texto curto', 'Descrição', 'Código (AAA-9999)', 'SKU', 'Cartão', 'Chave PIX', 'Conta bancária', 'UUID', 'Lista de opções',
@@ -12,7 +12,7 @@
   ]
 
   const AUTOCOMPLETE = {
-    name: 'Nome completo', 'given-name': 'Nome', 'family-name': 'Sobrenome', email: 'E-mail', tel: 'Telefone',
+    name: 'Nome completo', 'given-name': 'Nome', 'family-name': 'Sobrenome', email: 'E-mail', username: 'Login', tel: 'Telefone',
     'tel-national': 'Telefone', 'postal-code': 'CEP', 'street-address': 'Endereço', 'address-line1': 'Endereço',
     'address-level2': 'Cidade', 'address-level1': 'UF', bday: 'Data de nascimento', 'cc-number': 'Cartão',
   }
@@ -27,6 +27,7 @@
     [/\b(tel|telefone|celular|fone|phone|whats ?app|mobile)\b/, 'Telefone'],
     [/nascimento|birth|\bbday\b|\bdob\b/, 'Data de nascimento'],
     [/\b(idade|age)\b/, 'Idade'],
+    [/\b(login|usuario|username|user ?name)\b/, 'Login', 0.7],
     [/sobrenome|last ?name|family ?name|surname/, 'Sobrenome'],
     [/nome completo|full ?name/, 'Nome completo'],
     [/primeiro nome|first ?name|given ?name/, 'Nome'],

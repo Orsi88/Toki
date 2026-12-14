@@ -449,3 +449,19 @@ describe('mapas e coordenadas', () => {
   })
 })
 
+
+describe('massa personalizada: nomes, logins e exportação', () => {
+  it('gera nomes e logins todos diferentes e exporta sem colunas de checagem', async () => {
+    const { generateCustom, customToCsv, customToJson } = await import('../src/domain/custom.ts')
+    const columns = [
+      { id: 'n', name: 'nome', type: 'Nome completo', rule: 'Válido' as const },
+      { id: 'l', name: 'login', type: 'Login', rule: 'Válido' as const },
+    ]
+    const records = generateCustom({ columns, count: 3000, seed: 7, referenceDate: new Date(2026, 0, 1), consistent: true, distinctNames: true, uniqueLogins: true })
+    expect(new Set(records.map((row) => row.values.nome)).size).toBe(3000)
+    expect(new Set(records.map((row) => row.values.login)).size).toBe(3000)
+    expect(records.every((row) => /^[a-z0-9.]+$/.test(row.values.login))).toBe(true)
+    expect(customToCsv(columns, records)).not.toContain('check_')
+    expect(Object.keys(JSON.parse(customToJson(columns, records))[0])).toEqual(['nome', 'login'])
+  })
+})

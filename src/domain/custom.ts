@@ -1,8 +1,8 @@
-import { cpfD, ctVal, fmtCpf, int, person, rng, setReferenceDate } from './mfEngine.ts'
+import { cpfD, ctVal, fmtCpf, int, person, rng, setReferenceDate, slug } from './mfEngine.ts'
 import { colorCell, descriptionValue, isMeasure, measureCell, skuValue, unitsFor } from './values.ts'
 
 export const COLUMN_TYPES = [
-  'Nome completo', 'Nome', 'Sobrenome', 'CPF', 'CNPJ', 'E-mail', 'Telefone', 'CEP', 'Endereço',
+  'Nome completo', 'Nome', 'Sobrenome', 'CPF', 'CNPJ', 'E-mail', 'Login', 'Telefone', 'CEP', 'Endereço',
   'Cidade', 'UF', 'Data de nascimento', 'Idade', 'Data', 'Data e hora', 'Número inteiro', 'Decimal',
   'Valor monetário', 'Porcentagem', 'Cor', 'Comprimento', 'Massa', 'Volume', 'Coordenada', 'Booleano', 'Status',
   'Texto curto', 'Descrição', 'Código (AAA-9999)', 'SKU', 'Cartão', 'Chave PIX', 'Conta bancária', 'UUID', 'Lista de opções',
@@ -266,6 +266,10 @@ export function generateCustom(options: {
   seed: number
   referenceDate: Date
   consistent: boolean
+  /** Nenhum nome completo se repete no lote. */
+  distinctNames?: boolean
+  /** Logins válidos não se repetem: o repetido ganha um número no fim. */
+  uniqueLogins?: boolean
 }) {
   setReferenceDate(options.referenceDate)
   const random = rng(options.seed)
@@ -276,8 +280,10 @@ export function generateCustom(options: {
   const seenSku: string[] = []
   const order = dependencyOrder(options.columns)
   const nameOf = new Map(options.columns.map((column) => [column.id, column.name]))
+  const seenNames = new Set<string>()
+  const seenLogins = new Map<string, Set<string>>()
   for (let index = 0; index < options.count; index += 1) {
-    const individual = person(random, {})
+    const individual = options.distinctNames ? distinctPerson(random, seenNames) : person(random, {})
     const birth = birthFor(random, options.referenceDate)
     const values: Record<string, string> = {}
     const checks: Record<string, 'passa' | 'falha'> = {}
@@ -287,6 +293,14 @@ export function generateCustom(options: {
       if (dependent) {
         values[column.name] = dependent.text
         checks[column.name] = dependent.bad ? 'falha' : 'passa'
+        continue
+      }
+      if (column.type === 'Login') {
+        if (!seenLogins.has(column.id)) seenLogins.set(column.id, new Set())
+        const source = options.consistent ? individual : person(random, {})
+        const login = loginCell(column, random, index, source, seenLogins.get(column.id)!, Boolean(options.uniqueLogins))
+        values[column.name] = login.text
+        checks[column.name] = login.bad ? 'falha' : 'passa'
         continue
       }
       const linked = options.consistent
@@ -310,6 +324,32 @@ export function generateCustom(options: {
     records.push({ values, checks })
   }
   return records
+}
+
+/** Sorteia pessoas até o nome completo ser inédito; esgotadas as tentativas, ganha um sobrenome a mais. */
+function distinctPerson(random: () => number, seen: Set<string>) {
+  let individual = person(random, {})
+  for (let guard = 0; seen.has(individual.nome) && guard < 50; guard += 1) individual = person(random, {})
+  while (seen.has(individual.nome)) {
+    individual = { ...individual, nome: `${individual.first} ${person(random, {}).last} ${individual.nome.slice(individual.first.length + 1)}` }
+  }
+  seen.add(individual.nome)
+  return individual
+}
+
+function loginCell(column: CustomColumn, random: () => number, index: number, source: ReturnType<typeof person>, seen: Set<string>, unique: boolean) {
+  const bad = column.rule === 'Inválido' || (column.rule === 'Misto' && random() < 0.5)
+  const base = `${slug(source.first)}.${slug(source.last)}`.replace(/[^a-z0-9.]/g, '')
+  if (bad) {
+    const mode = index % 3
+    if (mode === 0) return { text: '', bad: true }
+    if (mode === 1) return { text: `${source.first} ${source.last}`, bad: true }
+    return { text: `${base}#!`, bad: true }
+  }
+  let login = base
+  for (let suffix = 2; unique && seen.has(login); suffix += 1) login = `${base}${suffix}`
+  seen.add(login)
+  return { text: login, bad: false }
 }
 
 function specialCell(column: CustomColumn, random: () => number, index: number, seenSku: string[]) {
@@ -375,17 +415,11 @@ function specialCell(column: CustomColumn, random: () => number, index: number, 
 }
 
 export function customToCsv(columns: CustomColumn[], records: CustomRow[]) {
-  const headers = [
-    ...columns.map((column) => column.name),
-    ...columns.map((column) => `check_${column.name}`),
-  ]
+  const headers = columns.map((column) => column.name)
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`
   const lines = [headers.map(escape).join(',')]
   for (const record of records) {
-    const row = [
-      ...columns.map((column) => record.values[column.name] ?? ''),
-      ...columns.map((column) => record.checks[column.name] ?? ''),
-    ]
+    const row = columns.map((column) => record.values[column.name] ?? '')
     lines.push(row.map(escape).join(','))
   }
   return `\uFEFF${lines.join('\r\n')}`
@@ -396,7 +430,6 @@ export function customToJson(columns: CustomColumn[], records: CustomRow[]) {
     const row: Record<string, string> = {}
     for (const column of columns) {
       row[column.name] = record.values[column.name] ?? ''
-      row[`check_${column.name}`] = record.checks[column.name] ?? ''
     }
     return row
   })

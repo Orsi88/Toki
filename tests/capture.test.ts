@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCapture, encodeCapture, parseCapture } from '../src/domain/capture.ts'
-import { COLUMN_TYPES, generateCustom, validateCustom } from '../src/domain/custom.ts'
+import { COLUMN_TYPES, TYPE_GROUPS, generateCustom, validateCustom } from '../src/domain/custom.ts'
 import '../extension/infer.js'
 
 type Meta = Record<string, unknown>
 const T = (globalThis as unknown as { TokiCapture: {
   CATALOG: string[]
+  GROUPS: [string, string[]][]
   inferGenerator: (meta: Meta) => { type: string; confidence: number; hint: string }
   ignoreReason: (meta: Meta) => string | null
   buildPayload: (input: { captureId: string; formName: string; fields: Meta[] }) => unknown
@@ -17,6 +18,13 @@ const field = (meta: Meta) => ({ type: 'text', controlType: 'text', ...meta })
 describe('captura inteligente · extensão', () => {
   it('usa só tipos que existem na Massa Personalizada', () => {
     expect([...T.CATALOG].sort()).toEqual([...COLUMN_TYPES].sort())
+  })
+
+  it('põe cada tipo em uma só categoria, igual no app e na extensão', () => {
+    const flat = TYPE_GROUPS.flatMap(([, types]) => types)
+    expect(new Set(flat).size).toBe(flat.length)
+    expect([...flat].sort()).toEqual([...COLUMN_TYPES].sort())
+    expect(T.GROUPS).toEqual(TYPE_GROUPS)
   })
 
   it('sugere geradores por atributo, label e tipo (CT-06)', () => {

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · uploads</title></head>
+<body>
+  <form>
+    <h1>Uploads</h1>
+    <div class="dropzone" data-expect="ok" data-case="Campo escondido na área de arrastar (PDF)">
+      <p>Anexe o comprovante</p><input id="u1" name="comprovante" type="file" accept=".pdf" style="display:none"><button type="button">Escolher arquivo</button>
+    </div>
+    <label data-expect="ok" data-case="Vários arquivos (multiple, imagem)">Fotos do imóvel <input id="u2" name="fotos" type="file" accept="image/png" multiple style="display:none"></label>
+    <div class="file-drop-area" style="border:2px dashed #999;padding:24px" data-expect="ok" data-case="Área de arrastar sem campo">Arraste o contrato aqui</div>
+    <div data-expect="ok" data-case="Botão que cria o campo no clique"><button type="button" id="picker">Selecionar arquivo</button></div>
+    <label data-expect="ok" data-variant="Grande (6 MB)" data-case="Variação: grande 6 MB (PDF)">Laudo <input id="u5" name="laudo" type="file" accept=".pdf"></label>
+    <label data-expect="ok" data-variant="Vazio (0 B)" data-case="Variação: vazio">Anexo <input id="u6" name="anexo" type="file" accept=".pdf"></label>
+    <label data-expect="ok" data-variant="Tipo trocado" data-case="Variação: .pdf que não é PDF">Documento <input id="u7" name="documento" type="file" accept=".pdf"></label>
+    <label data-expect="ok" data-variant="Fora do accept" data-case="Variação: fora do accept">Imagem <input id="u8" name="imagem" type="file" accept="image/png"></label>
+    <label data-expect="ok" data-variant="Nome com acentos" data-case="Variação: nome com acentos">Recibo <input id="u9" name="recibo" type="file" accept=".pdf"></label>
+  </form>
+  <script>
+    window.tokiSeen = {}
+    const seen = (name, files) => { window.tokiSeen[name] = [...files].map((file) => `${file.name} · ${file.size} B`).join(', '); return [...files] }
+    const head = async (file, size = 4) => new TextDecoder().decode(new Uint8Array(await file.slice(0, size).arrayBuffer()))
+    const files = (id, name) => seen(name, document.getElementById(id).files)
+    let dropped = []
+    document.querySelector('.file-drop-area').addEventListener('dragover', (event) => event.preventDefault())
+    document.querySelector('.file-drop-area').addEventListener('drop', (event) => { event.preventDefault(); dropped = seen('Área de arrastar sem campo', event.dataTransfer.files) })
+    let picked = []
+    document.getElementById('picker').addEventListener('click', () => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = '.pdf'
+      input.addEventListener('change', () => { picked = seen('Botão que cria o campo no clique', input.files) })
+      input.click()
+    })
+    window.tokiCheck = {
+      'Campo escondido na área de arrastar (PDF)': async () => { const [f] = files('u1', 'Campo escondido na área de arrastar (PDF)'); return f && f.name.endsWith('.pdf') && (await head(f)) === '%PDF' },
+      'Vários arquivos (multiple, imagem)': () => files('u2', 'Vários arquivos (multiple, imagem)').length === 2,
+      'Área de arrastar sem campo': () => dropped.length === 1,
+      'Botão que cria o campo no clique': () => picked.length === 1,
+      'Variação: grande 6 MB (PDF)': async () => { const [f] = files('u5', 'Variação: grande 6 MB (PDF)'); return f && f.size === 6 * 1024 * 1024 && (await head(f)) === '%PDF' },
+      'Variação: vazio': () => { const [f] = files('u6', 'Variação: vazio'); return f && f.size === 0 },
+      'Variação: .pdf que não é PDF': async () => { const [f] = files('u7', 'Variação: .pdf que não é PDF'); return f && f.name.endsWith('.pdf') && (await head(f)) !== '%PDF' },
+      'Variação: fora do accept': () => { const [f] = files('u8', 'Variação: fora do accept'); return f && !f.name.endsWith('.png') },
+      'Variação: nome com acentos': () => { const [f] = files('u9', 'Variação: nome com acentos'); return f && /[^\x00-\x7f]/.test(f.name) },
+    }
+  </script>
+  <script src="../../dist-extension/engine.js"></script>
+  <script src="../../extension/fill.js"></script>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure-uploads.js"></script>
+</body></html>

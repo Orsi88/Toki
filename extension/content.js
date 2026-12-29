@@ -7,7 +7,8 @@
   const start = globalThis.__tokiStart || { mode: 'capture', rule: 'Válido' }
   delete globalThis.__tokiStart
   let fillRule = start.rule
-  const CONTROL = 'input, select, textarea, [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [contenteditable="true"], [contenteditable=""]'
+  const { CONTROL, tidy, textWithoutControls } = globalThis.TokiMeta
+  const deepAll = (scope, selector) => globalThis.TokiMeta.deepAll(scope, selector, host)
   const GROUP = 'form, dialog, [role="dialog"], [role="form"], fieldset'
   const LINKABLE_DATE = new Set(['Data', 'Data e hora'])
   const DATE_SOURCES = new Set(['Data', 'Data de nascimento', 'Data e hora'])
@@ -83,6 +84,17 @@
   let ignored = 0
   let unreadFrames = 0
   let nextKey = 1
+  // Memória por página: o tipo que a pessoa escolheu na revisão volta na próxima captura do mesmo formulário.
+  // Fica só neste navegador (chrome.storage.local); a chave é o campo técnico, nunca um valor digitado.
+  const page = `${location.origin}${location.pathname}`
+  const fieldId = (field) => `${field.technical || field.label || ''}|${field.controlType}`
+  let memory = {}
+  chrome.storage.local.get('tokiMemory').then(({ tokiMemory }) => { memory = tokiMemory?.[page] || {} }, () => {})
+  function remember(field) {
+    if (field.type === 'Cópia de outra coluna' || !(field.technical || field.label)) return
+    memory[fieldId(field)] = field.type
+    chrome.storage.local.get('tokiMemory').then(({ tokiMemory = {} }) => chrome.storage.local.set({ tokiMemory: { ...tokiMemory, [page]: memory } }), () => {})
+  }
   let panel = null
 
   function setChip() {
@@ -96,13 +108,6 @@
   setChip()
 
   // ---------- busca que atravessa shadow DOM aberto (componentes web); o fechado é inacessível por definição ----------
-  function deepAll(scope, selector) {
-    const found = [...scope.querySelectorAll(selector)]
-    for (const element of scope.querySelectorAll('*')) {
-      if (element.shadowRoot && element !== host) found.push(...deepAll(element.shadowRoot, selector))
-    }
-    return found
-  }
   const controlsIn = (element) => deepAll(element, CONTROL).length
   const parentOf = (element) => element.parentElement || (element.parentNode instanceof ShadowRoot ? element.parentNode.host : null)
 
@@ -177,127 +182,18 @@
   for (const [type, handler] of listeners) window.addEventListener(type, handler, true)
 
   // ---------- extração: só atributos, labels e opções; nunca .value, .checked ou textContent de campos ----------
-  const tidy = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 120)
-  function textWithoutControls(element) {
-    const clone = element.cloneNode(true)
-    clone.querySelectorAll('input, select, textarea, [contenteditable]').forEach((node) => node.remove())
-    return tidy(clone.textContent)
-  }
-  function shown(element) {
-    if (!element.getClientRects().length) return false
-    return getComputedStyle(element).visibility !== 'hidden'
-  }
-  // Texto que acompanha o campo quando o site usa <div>/<span> como rótulo: o irmão anterior (sem campos dentro),
-  // subindo até 3 níveis enquanto o bloco for só deste campo. Nunca lê valores.
-  function nearbyText(element) {
-    let node = element
-    for (let depth = 0; depth < 3 && node && node !== document.body; depth += 1) {
-      for (let prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) {
-        if (prev.matches(CONTROL) || prev.querySelector(CONTROL)) return ''
-        const text = textWithoutControls(prev)
-        if (text && text.length <= 80) return text
-      }
-      const parent = node.parentElement
-      if (!parent || deepAll(parent, CONTROL).length > 1) return ''
-      node = parent
-    }
-    return ''
-  }
-
-  function labelOf(element) {
-    const scope = element.getRootNode()
-    const by = element.getAttribute('aria-labelledby')
-    if (by) {
-      const text = by.split(/\s+/).map((id) => scope.getElementById?.(id) || document.getElementById(id)).filter(Boolean).map(textWithoutControls).join(' ')
-      if (tidy(text)) return tidy(text)
-    }
-    if (element.getAttribute('aria-label')) return tidy(element.getAttribute('aria-label'))
-    if (element.labels && element.labels.length) return textWithoutControls(element.labels[0])
-    const wrap = element.closest('label')
-    if (wrap) return textWithoutControls(wrap)
-    if (element.getAttribute('role') && !/^(textbox|combobox)$/.test(element.getAttribute('role'))) return textWithoutControls(element)
-    if (scope instanceof ShadowRoot && scope.host.getAttribute('aria-label')) return tidy(scope.host.getAttribute('aria-label'))
-    return nearbyText(element) || tidy(element.getAttribute('placeholder') || element.getAttribute('title') || '')
-  }
-  function numberAttr(element, name) {
-    const raw = element.getAttribute(name)
-    if (raw === null || raw === '') return undefined
-    const value = Number(raw)
-    return Number.isFinite(value) ? value : undefined
-  }
-  function metaOf(element) {
-    const tag = element.tagName.toLowerCase()
-    const role = element.getAttribute('role')
-    const type = tag === 'input' ? (element.getAttribute('type') || 'text').toLowerCase()
-      : role === 'checkbox' || role === 'switch' ? 'checkbox' : role === 'radio' ? 'radio' : tag === 'textarea' || element.isContentEditable ? 'textarea' : tag === 'select' ? 'select' : 'text'
-    const options = tag === 'select'
-      ? [...element.querySelectorAll('option')].filter((option) => option.getAttribute('value') !== '').map((option) => tidy(option.textContent)).filter(Boolean)
-      : []
-    const list = element.getAttribute('list') ? element.getRootNode().getElementById?.(element.getAttribute('list')) : null
-    return {
-      controlType: tag === 'select' ? 'select' : type === 'textarea' ? 'textarea' : type,
-      type,
-      id: element.id || '',
-      name: element.getAttribute('name') || '',
-      label: labelOf(element),
-      placeholder: element.getAttribute('placeholder') || '',
-      autocomplete: element.getAttribute('autocomplete') || '',
-      required: element.hasAttribute('required') || element.getAttribute('aria-required') === 'true',
-      disabled: element.disabled || element.getAttribute('aria-disabled') === 'true',
-      readOnly: element.readOnly || element.getAttribute('aria-readonly') === 'true',
-      hidden: !shown(element) && !(element.labels && [...element.labels].some(shown)),
-      multiple: element.multiple || false,
-      step: element.getAttribute('step') || '',
-      options,
-      datalist: Boolean(list),
-      accept: type === 'file' ? element.getAttribute('accept') || '' : '',
-      constraints: {
-        minLength: numberAttr(element, 'minlength'), maxLength: numberAttr(element, 'maxlength'),
-        min: numberAttr(element, 'min'), max: numberAttr(element, 'max'),
-        step: element.getAttribute('step') || undefined, pattern: element.getAttribute('pattern') || undefined,
-      },
-    }
-  }
-
   function extract(container) {
-    const found = []
-    const groups = new Map()
-    let skipped = 0
-    const elements = container.matches(CONTROL) ? [container] : deepAll(container, CONTROL)
-    for (const element of elements) {
-      if (host.contains(element)) continue
-      if (element.closest('[contenteditable]') && element.closest('[contenteditable]') !== element) continue
-      const meta = metaOf(element)
-      if (T.ignoreReason(meta)) { skipped += 1; continue }
-      const isRadio = meta.type === 'radio'
-      const scope = element.getRootNode()
-      const groupKey = isRadio ? (meta.name || element.closest('[role="radiogroup"]')?.id || 'radio')
-        : meta.type === 'checkbox' && meta.name && scope.querySelectorAll(`input[type="checkbox"][name="${CSS.escape(meta.name)}"]`).length > 1 ? `cb:${meta.name}` : null
-      meta.el = element
-      if (groupKey) {
-        let group = groups.get(groupKey)
-        if (!group) {
-          const holder = element.closest('fieldset, [role="radiogroup"], [role="group"]')
-          const legend = holder?.querySelector('legend') ? textWithoutControls(holder.querySelector('legend')) : holder?.getAttribute('aria-label') || ''
-          group = { ...meta, el: null, items: [], controlType: isRadio ? 'radio' : 'checkbox-group', label: tidy(legend) || meta.name, options: [] }
-          groups.set(groupKey, group)
-          found.push(group)
-        }
-        group.required = group.required || meta.required
-        if (meta.label) { group.options.push(meta.label); group.items.push({ el: element, label: meta.label }) }
-        continue
-      }
-      found.push(meta)
-    }
-    const frames = container.matches('iframe') ? [container] : deepAll(container, 'iframe')
+    const { skipped, frames, metas } = globalThis.TokiMeta.collect(container, host)
     return {
       skipped,
-      frames: frames.length,
-      fields: found.map((meta) => {
+      frames,
+      fields: metas.map((meta) => {
         const guess = T.inferGenerator(meta)
         const hint = [guess.hint, meta.datalist ? 'Tem sugestões (datalist) no formulário; o Toki não as usa.' : ''].filter(Boolean).join(' ')
         // O nome da coluna é o que a pessoa vê na tela (label, senão placeholder); o nome técnico fica à parte para achar o campo.
-        return { ...meta, key: `f${nextKey++}`, technical: meta.name || meta.id || '', name: meta.label || meta.placeholder || meta.name || meta.id || 'campo', type: guess.type, confidence: guess.confidence, source: guess.source, hint }
+        const field = { ...meta, key: `f${nextKey++}`, technical: meta.name || meta.id || '', name: meta.label || meta.placeholder || meta.name || meta.id || 'campo', type: guess.type, confidence: guess.confidence, source: guess.source, hint }
+        const known = memory[fieldId(field)]
+        return known && T.CATALOG.includes(known) ? { ...field, type: known, confidence: 1, source: 'sua correção nesta página', hint: '' } : field
       }),
     }
   }
@@ -309,8 +205,10 @@
     const name = tidy(container.getAttribute('aria-label') || (heading && textWithoutControls(heading)) || container.getAttribute('name') || container.id || document.title || 'Formulário')
     let status
     if (appending) {
-      const seen = new Set(fields.map((field) => `${field.name}|${field.controlType}`))
-      const fresh = result.fields.filter((field) => !seen.has(`${field.name}|${field.controlType}`))
+      // O mesmo elemento da página não entra duas vezes; dois campos com o mesmo rótulo (telefone residencial e comercial) entram.
+      const elementsOf = (field) => [field.el, ...(field.items || []).map((item) => item.el)].filter(Boolean)
+      const seen = new Set(fields.flatMap(elementsOf))
+      const fresh = result.fields.filter((field) => !elementsOf(field).some((element) => seen.has(element)))
       fields.push(...fresh)
       ignored += result.skipped
       unreadFrames += result.frames
@@ -331,61 +229,66 @@
   }
 
   // ---------- preencher: uma linha do motor do Toki (mesma pessoa, opções, limites e vínculos) ----------
-  function columnFor(field, rule, keys) {
-    const c = field.constraints || {}
-    const extra = {}
-    let type = field.type
-    if (type === 'Lista de opções') {
-      if (field.options?.length) extra.options = field.options
-      else type = 'Texto curto'
-    }
-    if (type === 'Cópia de outra coluna') {
-      if (keys.has(field.ref)) extra.ref = field.ref
-      else type = 'Texto curto'
-    }
-    if (LINKABLE_DATE.has(type) && keys.has(field.after)) extra.after = field.after
-    if (type === 'Texto curto' && Number.isInteger(c.maxLength) && c.maxLength >= 1 && c.maxLength <= 10000) extra.maxLength = c.maxLength
-    if (type === 'Número inteiro') {
-      if (Number.isInteger(c.min)) extra.min = c.min
-      if (Number.isInteger(c.max)) extra.max = c.max
-      if (extra.min !== undefined && extra.max !== undefined && extra.min > extra.max) { delete extra.min; delete extra.max }
-    }
-    return { id: field.key, name: field.key, type, rule, extra: Object.keys(extra).length ? extra : undefined }
-  }
 
   // Campos de upload recebem um arquivo de exemplo do Toki (tipo pedido pelo accept; no inválido, um tipo fora dele).
+  // Upload: o jeito de anexar (campo, área de arrastar, botão que cria o campo no clique) está em TokiFill.attachUpload.
   async function attachSamples(uploads, rule, done, missed) {
     let attached = 0
     const names = []
+    const unsure = []
     for (const field of uploads) {
       try {
-        const sample = await globalThis.TokiEngine.sampleFile(field.accept || '', rule === 'Válido')
-        const transfer = new DataTransfer()
-        transfer.items.add(new File([sample.bytes], sample.name, { type: sample.type }))
-        field.el.files = transfer.files
-        field.el.dispatchEvent(new Event('input', { bubbles: true }))
-        field.el.dispatchEvent(new Event('change', { bubbles: true }))
+        const samples = []
+        for (let index = 0; index < (field.multiple ? 2 : 1); index += 1) {
+          samples.push(await globalThis.TokiEngine.sampleFile(field.accept || '', rule === 'Válido', field.fileVariant || 'Automático'))
+        }
+        const arm = () => chrome.runtime.sendMessage({ type: 'toki:file-hook' }).then((answer) => answer?.ok, () => false)
+        const state = await globalThis.TokiFill.attachUpload(field, samples, arm)
+        if (state === 'falhou') { missed.push(field.name); continue }
+        if (state === 'confira') unsure.push(field.name)
         attached += 1
-        names.push(`${sample.name}${sample.corrupt ? ' (corrompido)' : ''}`)
+        names.push(...samples.map((sample) => `${sample.name}${sample.corrupt ? ' (corrompido)' : ''}`))
       } catch {
         missed.push(field.name)
       }
     }
     const kind = rule === 'Válido' ? 'válidos' : 'inválidos'
-    renderReview({
-      text: `${done + attached} campos preenchidos com dados ${kind}; ${attached ? `anexado: ${names.join(', ')}` : 'nenhum arquivo anexado'}${missed.length ? `; sem preencher: ${missed.join(', ')}` : ''}. O formulário não foi enviado.`,
-    })
+    const check = unsure.length ? `; em ${unsure.join(', ')} o arquivo foi solto ou o botão foi clicado: confira na página se ele entrou` : ''
+    return `${done + attached} campos preenchidos com dados ${kind}; ${attached ? `anexado: ${names.join(', ')}` : 'nenhum arquivo anexado'}${check}${missed.length ? `; sem preencher: ${missed.join(', ')}` : ''}. O formulário não foi enviado.`
+  }
+
+
+  let fillRun = 0
+
+  // Conferência depois do preenchimento: só os valores que deviam ser válidos; o inválido existe para ser recusado.
+  function conference(summary, written, uploads) {
+    const problems = { 'não coube': [], apagado: [], recusado: [] }
+    for (const item of written) {
+      const state = globalThis.TokiFill.check(item.field.el, item.value, item.fits)
+      if (problems[state]) problems[state].push(item.field.name)
+    }
+    for (const field of uploads) {
+      if (globalThis.TokiFill.check(field.el) !== 'ok') problems.apagado.push(field.name)
+    }
+    const notes = [
+      problems.recusado.length ? `a página recusou: ${problems.recusado.join(', ')}` : '',
+      problems.apagado.length ? `a página apagou: ${problems.apagado.join(', ')}` : '',
+      problems['não coube'].length ? `não coube nos limites do campo: ${problems['não coube'].join(', ')}` : '',
+    ].filter(Boolean)
+    return notes.length
+      ? { bad: true, text: `${summary} Conferência: ${notes.join('; ')}. Confira o tipo desses campos.` }
+      : { text: `${summary} Conferência: tudo ficou no lugar e nenhum campo válido foi recusado.` }
   }
 
   function fillForm(rule) {
     fillRule = rule
     const targets = fields.filter((field) => (field.el || field.items?.length) && field.controlType !== 'file')
     const uploads = fields.filter((field) => field.el && field.controlType === 'file')
-    if (!targets.length) return { bad: true, text: 'Nenhum campo da página para preencher.' }
+    if (!targets.length && !uploads.length) return { bad: true, text: 'Nenhum campo da página para preencher.' }
     const keys = new Set(fields.map((field) => field.key))
     let record
     try {
-      record = globalThis.TokiEngine.row(fields.map((field) => columnFor(field, rule, keys)))
+      record = globalThis.TokiEngine.row(fields.map((field) => globalThis.TokiFill.columnFor(field, rule, keys)))
     } catch (error) {
       return { bad: true, text: `Não foi possível gerar: ${error.message}` }
     }
@@ -408,22 +311,28 @@
     }
     let done = 0
     const missed = []
+    const written = []
     for (const field of targets) {
       const value = record.values[field.key] ?? ''
-      let ok
+      const valid = record.checks[field.key] === 'passa'
       if (field.items?.length) {
         const item = field.items.find((option) => option.label === value)
-        ok = Boolean(item) && globalThis.TokiFill.fill(item.el, 'true')
-      } else ok = globalThis.TokiFill.fill(field.el, value)
-      if (ok) done += 1
-      else missed.push(field.name)
+        if (item && globalThis.TokiFill.fill(item.el, 'true').ok) done += 1
+        else missed.push(field.name)
+        continue
+      }
+      const result = globalThis.TokiFill.fill(field.el, value, { adjust: valid, freeText: globalThis.TokiFill.FREE_TEXT.has(field.type) })
+      if (!result.ok) { missed.push(field.name); continue }
+      done += 1
+      if (valid) written.push({ field, value: result.value, fits: result.fits })
     }
     const kind = rule === 'Válido' ? 'válidos' : 'inválidos'
-    if (uploads.length) attachSamples(uploads, rule, done, missed)
-    return {
-      bad: missed.length > 0 && done === 0,
-      text: `${done} campos preenchidos com dados ${kind}${missed.length ? `; sem preencher: ${missed.join(', ')}` : ''}. O formulário não foi enviado.`,
-    }
+    const text = `${done} campos preenchidos com dados ${kind}${missed.length ? `; sem preencher: ${missed.join(', ')}` : ''}. O formulário não foi enviado.`
+    const run = ++fillRun
+    Promise.resolve(uploads.length ? attachSamples(uploads, rule, done, missed) : text)
+      .then((summary) => new Promise((resolve) => setTimeout(() => resolve(summary), 400)))
+      .then((summary) => { if (run === fillRun && panel) renderReview(conference(summary, written, rule === 'Válido' ? uploads.filter((field) => !field.uploadKind) : [])) })
+    return { bad: missed.length > 0 && done === 0, text: `${text} Conferindo…` }
   }
 
   function stopSelecting() {
@@ -444,6 +353,14 @@
     for (const child of children) if (child) node.append(child)
     return node
   }
+  // Variação do arquivo de exemplo deste upload (tamanho, vazio, tipo trocado, nome…); Automático segue a regra.
+  function fileVariant(field) {
+    const select = el('select', { 'aria-label': `Arquivo de exemplo para ${field.name}`, 'data-focus': `${field.key}:file`, onchange: (event) => { field.fileVariant = event.target.value } },
+      globalThis.TokiEngine.FILE_VARIANTS.map((option) => el('option', { value: option, text: option === 'Automático' ? 'Arquivo: automático (segue a regra)' : `Arquivo: ${option}` })))
+    select.value = field.fileVariant || 'Automático'
+    return el('div', { class: 'wide' }, [select])
+  }
+
   function constraintText(field) {
     const c = field.constraints || {}
     const parts = []
@@ -469,8 +386,8 @@
   }
 
   function fieldRow(field, index) {
-    const type = el('select', { 'aria-label': `Gerador de ${field.name}`, 'data-focus': `${field.key}:type`, onchange: (event) => { field.type = event.target.value; field.confidence = 1; field.source = 'manual'; renderReview() } },
-      T.CATALOG.map((option) => el('option', { value: option, text: option })))
+    const type = el('select', { 'aria-label': `Gerador de ${field.name}`, 'data-focus': `${field.key}:type`, onchange: (event) => { field.type = event.target.value; field.confidence = 1; field.source = 'manual'; remember(field); renderReview() } },
+      T.GROUPS.map(([group, types]) => el('optgroup', { label: group }, types.map((option) => el('option', { value: option, text: option })))))
     type.value = field.type
     const low = field.confidence < 0.6
     const extra = [field.technical && field.technical !== field.name ? `campo ${field.technical}` : '', field.controlType, constraintText(field)].filter(Boolean).join(' · ')
@@ -484,6 +401,7 @@
         document.createTextNode(extra),
       ]),
       linkControl(field),
+      field.controlType === 'file' ? fileVariant(field) : null,
       field.hint ? el('div', { class: 'wide hint', text: field.hint }) : null,
     ])
   }

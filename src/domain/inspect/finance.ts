@@ -1,3 +1,6 @@
+import { bankList } from '../official.ts'
+import { pixIdChecks } from '../fiscal.ts'
+import { luhnValid, mod10Digit, mod11BoletoDigit, mod11CollectionDigit } from '../check-digits.ts'
 import { cnpjValid, cpfValid, emailChecks } from './people.ts'
 import { bad, emptyInput, fmtDate, lines, ok, verdict, warn, type Check, type Outcome } from './verdict.ts'
 
@@ -12,20 +15,8 @@ const BRANDS: [string, RegExp, number[]][] = [
   ['Visa', /^4/, [13, 16, 19]],
 ]
 const SANDBOX = new Set(['4111111111111111', '5555555555554444', '378282246310005', '4000000000000002', '5105105105105100', '4012888888881881'])
-const BANKS: Record<string, string> = { '001': 'Banco do Brasil', '033': 'Santander', '041': 'Banrisul', '070': 'BRB', '077': 'Inter', '104': 'Caixa', '208': 'BTG Pactual', '237': 'Bradesco', '260': 'Nubank', '336': 'C6', '341': 'Itaú', '389': 'Mercantil', '422': 'Safra', '748': 'Sicredi', '756': 'Sicoob' }
-
-export function luhn(digits: string) {
-  let sum = 0
-  for (let index = 0; index < digits.length; index += 1) {
-    let value = Number(digits[digits.length - 1 - index])
-    if (index % 2) {
-      value *= 2
-      if (value > 9) value -= 9
-    }
-    sum += value
-  }
-  return sum % 10 === 0
-}
+// Nome do banco pelo código COMPE: tabela dos participantes do STR (Banco Central), em src/data/bancos.json.
+const BANKS: Record<string, string> = Object.fromEntries(bankList().map((bank) => [bank.code, bank.name]))
 
 function cardChecks(value: string, day: Date): Check[] {
   const expiry = /(\d{2})\s*\/\s*(\d{2}|\d{4})/.exec(value)
@@ -43,7 +34,7 @@ function cardChecks(value: string, day: Date): Check[] {
   if (brand && !brand[2].includes(digits.length)) checks.push(bad('Tamanho', `${digits.length} dígitos; ${brand[0]} usa ${brand[2].join(' ou ')}.`))
   else if (digits.length < 12 || digits.length > 19) checks.push(bad('Tamanho', `${digits.length} dígitos; cartões têm de 12 a 19.`))
   else checks.push(ok('Tamanho', `${digits.length} dígitos.`))
-  checks.push(luhn(digits) ? ok('Luhn', 'O dígito verificador confere.') : bad('Luhn', 'O dígito verificador não confere (algoritmo de Luhn).'))
+  checks.push(luhnValid(digits) ? ok('Luhn', 'O dígito verificador confere.') : bad('Luhn', 'O dígito verificador não confere (algoritmo de Luhn).'))
   if (SANDBOX.has(digits)) checks.push(ok('Teste', 'Número público de teste dos gateways.'))
   if (expiry) {
     const month = Number(expiry[1])
@@ -135,40 +126,6 @@ function pixPayloadChecks(payload: string): Check[] {
   return checks
 }
 
-function mod10(digits: string) {
-  let sum = 0
-  let weight = 2
-  for (let index = digits.length - 1; index >= 0; index -= 1) {
-    let value = Number(digits[index]) * weight
-    if (value > 9) value = Math.floor(value / 10) + (value % 10)
-    sum += value
-    weight = weight === 2 ? 1 : 2
-  }
-  return (10 - (sum % 10)) % 10
-}
-
-function mod11Bank(digits: string) {
-  let sum = 0
-  let weight = 2
-  for (let index = digits.length - 1; index >= 0; index -= 1) {
-    sum += Number(digits[index]) * weight
-    weight = weight === 9 ? 2 : weight + 1
-  }
-  const dv = 11 - (sum % 11)
-  return dv === 0 || dv > 9 ? 1 : dv
-}
-
-function mod11Collection(digits: string) {
-  let sum = 0
-  let weight = 2
-  for (let index = digits.length - 1; index >= 0; index -= 1) {
-    sum += Number(digits[index]) * weight
-    weight = weight === 9 ? 2 : weight + 1
-  }
-  const rest = sum % 11
-  return rest === 0 || rest === 1 ? 0 : rest === 10 ? 1 : 11 - rest
-}
-
 function dueDate(factor: number, day: Date) {
   if (!factor) return null
   const old = new Date(1997, 9, 7 + factor)
@@ -180,9 +137,9 @@ function dueDate(factor: number, day: Date) {
 function bankBarcodeChecks(barcode: string, day: Date, fromLine: boolean): Check[] {
   const checks: Check[] = []
   const bank = barcode.slice(0, 3)
-  checks.push(BANKS[bank] ? ok('Banco', `${bank} · ${BANKS[bank]}.`) : warn('Banco', `${bank}: código fora da lista dos bancos mais comuns.`))
+  checks.push(BANKS[bank] ? ok('Banco', `${bank} · ${BANKS[bank]}.`) : warn('Banco', `${bank}: nenhum participante do STR usa esse código.`))
   checks.push(barcode[3] === '9' ? ok('Moeda', 'Real (9).') : warn('Moeda', `Código de moeda ${barcode[3]}; boletos em real usam 9.`))
-  const expected = mod11Bank(barcode.slice(0, 4) + barcode.slice(5))
+  const expected = mod11BoletoDigit(barcode.slice(0, 4) + barcode.slice(5))
   checks.push(Number(barcode[4]) === expected ? ok('DV geral', `Confere (${expected}).`) : bad('DV geral', `Informado ${barcode[4]}, calculado ${expected}${fromLine ? '' : ': código de barras alterado'}.`))
   const due = dueDate(Number(barcode.slice(5, 9)), day)
   checks.push(due ? (due < day ? warn('Vencimento', `${fmtDate(due)}: vencido.`) : ok('Vencimento', fmtDate(due))) : ok('Vencimento', 'Sem vencimento (fator 0000).'))
@@ -197,7 +154,7 @@ function boletoChecks(value: string, day: Date): Check[] {
   if (digits.length === 47) {
     const fields: [string, string, number][] = [['Campo 1', digits.slice(0, 9), Number(digits[9])], ['Campo 2', digits.slice(10, 20), Number(digits[20])], ['Campo 3', digits.slice(21, 31), Number(digits[31])]]
     const checks: Check[] = [ok('Tipo', 'Linha digitável de boleto bancário (47 dígitos).')]
-    for (const [label, body, dv] of fields) checks.push(mod10(body) === dv ? ok(label, 'DV confere.') : bad(label, `DV informado ${dv}, calculado ${mod10(body)}: erro de digitação neste trecho.`))
+    for (const [label, body, dv] of fields) checks.push(mod10Digit(body) === dv ? ok(label, 'DV confere.') : bad(label, `DV informado ${dv}, calculado ${mod10Digit(body)}: erro de digitação neste trecho.`))
     const barcode = digits.slice(0, 4) + digits[32] + digits.slice(33, 47) + digits.slice(4, 9) + digits.slice(10, 20) + digits.slice(21, 31)
     checks.push(...bankBarcodeChecks(barcode, day, true))
     return checks
@@ -206,7 +163,7 @@ function boletoChecks(value: string, day: Date): Check[] {
   if ((digits.length === 48 || digits.length === 44) && digits[0] === '8') {
     const checks: Check[] = [ok('Tipo', `Conta de consumo ou tributo (${digits.length === 48 ? 'linha digitável' : 'código de barras'}).`)]
     const reference = digits[2]
-    const calc = reference === '6' || reference === '7' ? mod10 : reference === '8' || reference === '9' ? mod11Collection : null
+    const calc = reference === '6' || reference === '7' ? mod10Digit : reference === '8' || reference === '9' ? mod11CollectionDigit : null
     if (!calc) return [...checks, bad('Referência', `O 3º dígito (${reference}) precisa ser 6, 7, 8 ou 9.`)]
     let barcode = digits
     if (digits.length === 48) {
@@ -230,6 +187,7 @@ function boletoChecks(value: string, day: Date): Check[] {
 
 export function detectFinance(value: string) {
   if (/^000201/.test(value)) return 'PIX'
+  if (/^[ED]\d{20}[a-zA-Z0-9]{11}$/.test(value.trim())) return 'Identificador PIX'
   const digits = value.replace(/[\s.-]/g, '')
   if (/^\d{44}$|^\d{47}$|^8\d{47}$/.test(digits)) return 'Boleto'
   if (/^\d{12,19}$/.test(digits) || /\d{2}\s*\/\s*\d{2}/.test(value)) return 'Cartão'
@@ -245,6 +203,7 @@ export function validateFinance(text: string, tipo: string, day: Date): Outcome 
       const checks: Check[] = tipo === 'Detectar' ? [ok('Reconhecido como', kind)] : []
       if (kind === 'Cartão') checks.push(...cardChecks(item, day))
       else if (kind === 'Boleto') checks.push(...boletoChecks(item, day))
+      else if (kind === 'Identificador PIX') checks.push(...pixIdChecks(item))
       else checks.push(...(item.startsWith('000201') ? pixPayloadChecks(item) : pixKeyChecks(item)))
       return verdict(item, checks, { ok: `${kind} válido`, bad: `${kind} inválido`, warn: `${kind} com ressalva` })
     }),

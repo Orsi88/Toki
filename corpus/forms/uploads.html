@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · uploads</title></head>
+<body>
+  <form>
+    <h1>Envio de documentos</h1>
+    <label for="f1">Foto</label><input id="f1" name="foto" type="file" accept="image/*" data-expect="Upload" data-case="Upload visível">
+    <div class="dropzone" style="border:2px dashed #999;padding:24px">
+      <p>Anexe o comprovante de residência</p>
+      <input name="comprovante" type="file" accept=".pdf" style="display:none" data-expect="Upload" data-case="Upload escondido na área de arrastar">
+      <button type="button">Escolher arquivo</button>
+    </div>
+    <label class="btn" style="border:1px solid #999;padding:6px">Enviar RG (frente e verso)<input name="rg_img" type="file" accept="image/png,image/jpeg" multiple style="display:none" data-expect="Upload" data-case="Upload escondido com label visível"></label>
+    <div style="position:relative">
+      <span>Contrato assinado</span>
+      <input name="contrato" type="file" accept=".pdf,.docx" style="opacity:0;position:absolute;inset:0" data-expect="Upload" data-case="Upload com opacity 0 sobre o botão">
+      <button type="button">Selecionar</button>
+    </div>
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

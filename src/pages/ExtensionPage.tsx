@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { copyText, downloadBlob, downloadNotice, type Notice } from '../ui/browser.ts'
 
 // A extensão pronta (npm run build:extension → dist-extension/) entra no Toki como texto e vira .zip no navegador.
-// Se a pasta não existir ainda, o glob vem vazio e o botão explica o que falta.
-const TEXT = import.meta.glob('/dist-extension/*.{js,json,html,css}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+// Se a pasta não existir ainda, o glob vem vazio e o botão explica o que falta. O texto só carrega no clique de baixar:
+// o motor da extensão (com as tabelas oficiais) tem mais de 1 MB e não precisa ir junto com o site.
+const TEXT = import.meta.glob('/dist-extension/*.{js,json,html,css}', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>
 const BINARY = import.meta.glob('/dist-extension/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>
 const READY = Object.keys(TEXT).some((path) => path.endsWith('/engine.js'))
 const EXTENSIONS_PAGE = 'chrome://extensions'
@@ -53,7 +54,7 @@ export function ExtensionPage({ onToast }: { onToast: (message: string | Notice,
     try {
       const zip = new JSZip()
       const folder = zip.folder('toki-extensao')!
-      for (const [path, text] of Object.entries(TEXT)) folder.file(path.split('/').pop()!, text)
+      await Promise.all(Object.entries(TEXT).map(async ([path, load]) => folder.file(path.split('/').pop()!, await load())))
       await Promise.all(Object.entries(BINARY).map(async ([path, url]) => {
         const response = await fetch(url)
         if (!response.ok) throw new Error(`${path}: ${response.status}`)

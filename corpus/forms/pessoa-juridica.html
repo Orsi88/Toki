@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · pessoa-juridica</title></head>
+<body>
+  <form>
+    <h1>Cadastro da empresa</h1>
+    <label for="cnpj">CNPJ</label><input id="cnpj" name="cnpj" data-expect="CNPJ" data-case="CNPJ">
+    <label for="rs">Razão social</label><input id="rs" name="razao_social" data-expect="Razão social" data-case="Razão social">
+    <label for="nf">Nome fantasia</label><input id="nf" name="nome_fantasia" data-expect="Nome fantasia" data-case="Nome fantasia">
+    <label for="ie">Inscrição estadual</label><input id="ie" name="ie" data-expect="Inscrição Estadual" data-case="Inscrição estadual">
+    <label for="site">Site</label><input id="site" name="site" type="url" data-expect="URL" data-case="Site type=url">
+    <label for="em">E-mail comercial</label><input id="em" name="email_comercial" data-expect="E-mail" data-case="E-mail comercial (type=text)">
+    <label for="tc">Telefone comercial</label><input id="tc" name="telefone" data-expect="Telefone" data-case="Telefone comercial">
+    <label for="tr">Telefone</label><input id="tr" name="telefone2" data-expect="Telefone" data-case="Segundo Telefone, mesmo rótulo">
+    <label for="resp">Responsável</label><input id="resp" name="responsavel" data-expect="Nome completo" data-case="Responsável">
+    <label for="cpfr">CPF do responsável</label><input id="cpfr" name="responsavel_cpf" data-expect="CPF" data-case="CPF do responsável">
+    <label for="cargo">Cargo</label><input id="cargo" name="cargo" data-expect="Cargo" data-case="Cargo">
+    <label for="fat">Valor</label><input id="fat" name="cpf_valor" data-expect="Valor monetário" data-case="Valor / cpf_valor">
+    <label for="func">Nº de funcionários</label><input id="func" name="funcionarios" type="number" data-expect="Número inteiro" data-case="Nº de funcionários">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

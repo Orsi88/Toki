@@ -125,7 +125,7 @@ const CRC_TABLE = (() => {
   return table
 })()
 
-function crc32(data: Uint8Array) {
+export function crc32(data: Uint8Array) {
   let crc = 0xffffffff
   for (let index = 0; index < data.length; index += 1) crc = CRC_TABLE[(crc ^ data[index]) & 255] ^ (crc >>> 8)
   return (crc ^ 0xffffffff) >>> 0

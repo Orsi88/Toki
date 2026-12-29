@@ -7,7 +7,8 @@ import { FieldList } from '../ui/Fields.tsx'
 import { ActionIcon } from '../ui/Icons.tsx'
 import { TypePicker } from '../ui/TypePicker.tsx'
 import { ScanDialog } from '../ui/ScanDialog.tsx'
-import { listenScan, readCode } from '../ui/scan.ts'
+import { LiveScan } from '../ui/LiveScan.tsx'
+import { listenScan, readCode, relayAvailable } from '../ui/scan.ts'
 import { VALIDATORS } from '../ui/validators.ts'
 
 type Config = Record<string, unknown>
@@ -47,6 +48,8 @@ export function ValidatePage({ id, query, onToast }: { id: string; query: URLSea
   const [dragging, setDragging] = useState(false)
   const [session, setSession] = useState('')
   const [scanOpen, setScanOpen] = useState(false)
+  // ?camera=1 abre direto na câmera (atalho para o celular).
+  const [cameraOpen, setCameraOpen] = useState(() => spec.qrImages === true && query.get('camera') === '1')
   const [phone, setPhone] = useState({ connected: false, received: 0 })
   const picker = useRef<HTMLInputElement>(null)
   const images = useRef<HTMLInputElement>(null)
@@ -213,7 +216,8 @@ export function ValidatePage({ id, query, onToast }: { id: string; query: URLSea
           {fileMode ? <button type="button" disabled={Boolean(busy)} onClick={() => picker.current?.click()}><ActionIcon name="upload" />Escolher arquivos</button> : null}
           {!fileMode && spec.accept ? <button type="button" disabled={Boolean(busy)} onClick={() => picker.current?.click()}><ActionIcon name="upload" />Enviar arquivo</button> : null}
           {!fileMode && spec.qrImages ? <button type="button" disabled={Boolean(busy)} title="Lê QR Code ou código de barras de uma foto" onClick={() => images.current?.click()}><ActionIcon name="image" />Ler imagem</button> : null}
-          {!fileMode && spec.qrImages ? <button type="button" disabled={Boolean(busy)} onClick={openScan}><ActionIcon name="phone" />Escanear com o celular</button> : null}
+          {!fileMode && spec.qrImages ? <button type="button" disabled={Boolean(busy)} title="Lê QR Code, boleto e código de barras pela câmera deste aparelho" onClick={() => setCameraOpen(true)}><ActionIcon name="camera" />Câmera</button> : null}
+          {!fileMode && spec.qrImages && relayAvailable ? <button type="button" disabled={Boolean(busy)} onClick={openScan}><ActionIcon name="phone" />Escanear com o celular</button> : null}
           <button type="button" disabled={fileMode ? !files.length : !text} onClick={() => { setText(''); setFiles([]); stale() }}><ActionIcon name="clear" />Limpar</button>
         </div>
         <input ref={picker} type="file" hidden multiple={fileMode} accept={fileMode ? undefined : spec.accept} onChange={(event) => (fileMode ? addFiles(event.target.files) : addTextFile(event.target.files))} />
@@ -227,6 +231,12 @@ export function ValidatePage({ id, query, onToast }: { id: string; query: URLSea
         {error ? <p className="banner bad">{error}</p> : null}
         <button id="mf-generate" className="primary" type="button" disabled={!ready || Boolean(busy)} onClick={run}>{busy || 'Validar'}</button>
       </section>
+      {cameraOpen ? (
+        <LiveScan
+          onClose={() => setCameraOpen(false)}
+          onCode={(value) => { setText((current) => [current.trim(), value].filter(Boolean).join('\n')); setVerdicts(null) }}
+        />
+      ) : null}
       {scanOpen && session ? <ScanDialog session={session} category={id} connected={phone.connected} received={phone.received} onClose={() => setScanOpen(false)} /> : null}
       <section className="panel" id="resultado">
         <header className="preview-head"><h2>Resultado</h2></header>

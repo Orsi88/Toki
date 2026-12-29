@@ -1,4 +1,4 @@
-import { COLUMN_TYPES, DATE_TYPES, dependencyOrder, type ColumnExtra, type CustomColumn } from './custom.ts'
+import { COLUMN_TYPES, DATE_TYPES, UNIQUE_BY_DEFAULT, dependencyOrder, type ColumnExtra, type CustomColumn } from './custom.ts'
 
 // Contrato da extensão Captura Inteligente (extension/). A extensão só descreve a estrutura do
 // formulário; quem valida e gera é o Toki. O payload chega no fragmento da URL (#/massa?captura=...),
@@ -119,6 +119,7 @@ export function parseCapture(raw: unknown): CaptureImport | { error: string } {
     const hint = clean(field.hint, 200)
     if (hint) note(hint)
 
+    if (UNIQUE_BY_DEFAULT.includes(type)) extra.unique = true
     const column: CustomColumn = { id: `cap-${index + 1}-${Date.now().toString(36)}`, name, type, rule: 'Válido', extra }
     idOf.set(clean(field.id, 64) || `field-${index + 1}`, column.id)
     const ref = clean(field.generator?.ref, 64)

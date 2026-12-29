@@ -1,4 +1,8 @@
+import { CUSTOM_ALGORITHMS } from '../check-digits.ts'
+import { detectIntl, intlChecks } from '../international.ts'
+import { gs1Checks } from '../fiscal.ts'
 import { eanCheck } from '../symbols.ts'
+import { detectWeb, webChecks } from './more.ts'
 import { bad, emptyInput, lines, ok, verdict, warn, type Check, type Outcome } from './verdict.ts'
 
 // Conferência de sintaxe dos formatos estruturados, apontando linha e coluna do primeiro erro.
@@ -316,11 +320,40 @@ export function detectFormat(text: string) {
   return 'CSV'
 }
 
-export function validateStructured(text: string, format: string): Outcome {
+/** Dígito personalizado: o último caractere (ou os dois últimos, no módulo 97) é conferido com o algoritmo escolhido. */
+function checkCustomDigit(line: string, algorithm: string): Check[] {
+  const spec = CUSTOM_ALGORITHMS[algorithm] ?? CUSTOM_ALGORITHMS.Luhn
+  const clean = line.replace(spec.alnum ? /[^0-9A-Za-z]/g : /\D/g, '')
+  if (clean.length <= spec.size) return [warn('Formato', spec.alnum ? 'Precisa de letras ou números além do dígito verificador.' : 'Precisa de mais algarismos além do dígito verificador.')]
+  if (spec.alnum && !/^\d{2}$/.test(clean.slice(-2))) return [bad('Dígito verificador', 'Os dois últimos caracteres precisam ser algarismos.')]
+  const base = clean.slice(0, -spec.size)
+  const given = clean.slice(-spec.size)
+  const expected = spec.digit(base)
+  return [
+    ok('Algoritmo', algorithm),
+    ok('Base', base),
+    given === expected ? ok('Dígito verificador', `Confere (${given}).`) : bad('Dígito verificador', `Informado ${given}, o certo é ${expected}: ${base}${expected}.`),
+  ]
+}
+
+export function validateStructured(text: string, format: string, algorithm = 'Luhn', standard = 'Descobrir'): Outcome {
   if (!text.trim()) return emptyInput('Cole o conteúdo, envie um arquivo ou leia a imagem de um QR Code.')
+  if (format === 'Internacional') return { verdicts: lines(text).map((line) => {
+    const kind = standard === 'Descobrir' ? detectIntl(line) : standard
+    return verdict(line, [...(standard === 'Descobrir' ? [ok('Reconhecido como', kind)] : []), ...intlChecks(kind, line)])
+  }) }
+  if (format === 'GS1') return { verdicts: lines(text).map((line) => verdict(line, gs1Checks(line))) }
+  if (format === 'Dígito') return { verdicts: lines(text).map((line) => verdict(line, checkCustomDigit(line, algorithm))) }
   const chosen = format === 'Detectar' ? detectFormat(text) : format
   const labels = { ok: `${chosen} válido`, bad: `${chosen} inválido`, warn: `${chosen} com ressalva` }
   const detected = format === 'Detectar' ? [ok('Reconhecido como', chosen)] : []
+  const web = ['URL', 'Domínio', 'IP', 'MAC', 'ISBN']
+  if (web.includes(format) || (format === 'Detectar' && lines(text).length && lines(text).every((line) => detectWeb(line)))) {
+    return { verdicts: lines(text).map((line) => {
+      const kind = web.includes(format) ? format : detectWeb(line)!
+      return verdict(line, [...(format === 'Detectar' ? [ok('Reconhecido como', kind)] : []), ...webChecks(line, kind)], { ok: `${kind} válido`, bad: `${kind} inválido`, warn: `${kind} com ressalva` })
+    }) }
+  }
   if (chosen === 'Código de barras') return { verdicts: lines(text).map((line) => verdict(line, checkBarcode(line), { ok: 'Código válido', bad: 'Código inválido', warn: 'Código com ressalva' })) }
   const checks = chosen === 'JSON' ? checkJson(text) : chosen === 'XML' ? checkXml(text) : chosen === 'YAML' ? checkYaml(text) : chosen === 'SQL' ? checkSql(text) : checkCsv(text)
   return { verdicts: [verdict(`${text.trim().slice(0, 80)}${text.trim().length > 80 ? '…' : ''}`, [...detected, ...checks], labels)] }

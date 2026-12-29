@@ -1,0 +1,1754 @@
+{
+  "summary": {
+    "forms": {
+      "total": 130,
+      "ok": 98
+    },
+    "cego": {
+      "total": 44,
+      "ok": 41
+    }
+  },
+  "rows": [
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Nome completo",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "E-mail",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Confirmar e-mail",
+      "expected": "Cópia de outra coluna",
+      "predicted": "Cópia de outra coluna",
+      "confidence": 0.85,
+      "source": "confirmação",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Nome de usuário",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Nova senha",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Repetir senha",
+      "expected": "Cópia de outra coluna",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Documento com placeholder de CPF",
+      "expected": "CPF",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Data de nascimento",
+      "expected": "Data de nascimento",
+      "predicted": "Data de nascimento",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Celular / contato_email_cel",
+      "expected": "Telefone",
+      "predicted": "E-mail",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Gênero (rádios)",
+      "expected": "Lista de opções",
+      "predicted": "Lista de opções",
+      "confidence": 0.9,
+      "source": "opções do controle",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Estado civil (select)",
+      "expected": "Lista de opções",
+      "predicted": "Lista de opções",
+      "confidence": 0.9,
+      "source": "opções do controle",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Aceito os termos",
+      "expected": "Booleano",
+      "predicted": "Booleano",
+      "confidence": 0.75,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "cadastro",
+      "field": "Receber novidades",
+      "expected": "Booleano",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "CEP",
+      "expected": "CEP",
+      "predicted": "CEP",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Rua / endereco_logradouro",
+      "expected": "Endereço",
+      "predicted": "Endereço",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Número / endereco_numero",
+      "expected": "Número do endereço",
+      "predicted": "Número do endereço",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Complemento / endereco_complemento",
+      "expected": "Complemento",
+      "predicted": "Complemento",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Bairro / endereco_bairro",
+      "expected": "Bairro",
+      "predicted": "Bairro",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Cidade / endereco_cidade",
+      "expected": "Cidade",
+      "predicted": "Endereço",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Estado / billing_address_state",
+      "expected": "UF",
+      "predicted": "Endereço",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Ponto de referência",
+      "expected": "Texto curto",
+      "predicted": "Endereço",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "CEP (entrega)",
+      "expected": "CEP",
+      "predicted": "CEP",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Nº (entrega)",
+      "expected": "Número do endereço",
+      "predicted": "Número do endereço",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "Município (entrega)",
+      "expected": "Cidade",
+      "predicted": "Cidade",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "endereco",
+      "field": "País",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "Angular formcontrolname=cpf",
+      "expected": "CPF",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "React id gerado + aria-labelledby",
+      "expected": "Telefone",
+      "predicted": "Telefone",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "MUI: rótulo depois do campo",
+      "expected": "E-mail",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "data-testid=input-telefone",
+      "expected": "Telefone",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "Documento maxlength=11 + ajuda",
+      "expected": "CPF",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "placeholder de telefone",
+      "expected": "Telefone",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "placeholder de CPF sem rótulo",
+      "expected": "CPF",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "placeholder de CNPJ sem rótulo",
+      "expected": "CNPJ",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "placeholder de e-mail",
+      "expected": "E-mail",
+      "predicted": "Razão social",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "contenteditable Observações",
+      "expected": "Descrição",
+      "predicted": "Descrição",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "combobox Cidade",
+      "expected": "Cidade",
+      "predicted": "Cidade",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "só title",
+      "expected": "Data",
+      "predicted": "Data",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "frameworks",
+      "field": "só pattern de CEP",
+      "expected": "CEP",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Usuário / usuario",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Senha type=password",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Lembrar de mim",
+      "expected": "Booleano",
+      "predicted": "Booleano",
+      "confidence": 0.75,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Login / login",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Senha type=text (mostrar senha)",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "autocomplete=username sem rótulo",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "autocomplete=current-password",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "E-mail ou CPF",
+      "expected": "E-mail ou CPF",
+      "predicted": "E-mail ou CPF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Senha (password)",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Matrícula",
+      "expected": "Usuário",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Senha de acesso",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Nome de usuário / username",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Password",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "CPF como login",
+      "expected": "CPF",
+      "predicted": "CPF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "Senha só no placeholder",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "placeholder Usuário, name=user",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "login",
+      "field": "name=txtSenha",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.9,
+      "source": "nome/id/placeholder",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "Nome",
+      "expected": "Nome completo",
+      "predicted": "Número do endereço",
+      "confidence": 0.7,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "E-mail",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "Mensagem",
+      "expected": "Descrição",
+      "predicted": "Descrição",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "hidden csrf",
+      "expected": "ignorar",
+      "predicted": "ignorar",
+      "confidence": null,
+      "source": "ignorado",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "honeypot display:none",
+      "expected": "ignorar",
+      "predicted": "ignorar",
+      "confidence": null,
+      "source": "ignorado",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "honeypot fora da tela",
+      "expected": "ignorar",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "honeypot opacity 0",
+      "expected": "ignorar",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "honeypot clip 1px",
+      "expected": "ignorar",
+      "predicted": "Sobrenome",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "ocultos",
+      "field": "desabilitado",
+      "expected": "ignorar",
+      "predicted": "ignorar",
+      "confidence": null,
+      "source": "ignorado",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "Caixa 1 de 6",
+      "expected": "Código OTP",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "Caixa 2 de 6",
+      "expected": "Código OTP",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "Caixa 3 de 6",
+      "expected": "Código OTP",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "autocomplete=one-time-code",
+      "expected": "Código OTP",
+      "predicted": "Código OTP",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "Token visível",
+      "expected": "Código OTP",
+      "predicted": "Código OTP",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "Código de verificação",
+      "expected": "Código OTP",
+      "predicted": "Código OTP",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "otp",
+      "field": "PIN",
+      "expected": "Código OTP",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Número do cartão",
+      "expected": "Cartão",
+      "predicted": "Cartão",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Nome no cartão",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.65,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Validade MM/AA",
+      "expected": "Validade (MM/AA)",
+      "predicted": "Validade (MM/AA)",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "CVV",
+      "expected": "CVV",
+      "predicted": "CVV",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Parcelas",
+      "expected": "Lista de opções",
+      "predicted": "Lista de opções",
+      "confidence": 0.9,
+      "source": "opções do controle",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Valor da compra",
+      "expected": "Valor monetário",
+      "predicted": "Valor monetário",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Chave PIX",
+      "expected": "Chave PIX",
+      "predicted": "Chave PIX",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Agência",
+      "expected": "Conta bancária",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pagamento",
+      "field": "Conta corrente",
+      "expected": "Conta bancária",
+      "predicted": "Conta bancária",
+      "confidence": 0.6,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "RG",
+      "expected": "RG",
+      "predicted": "RG",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Órgão emissor / rg_orgao",
+      "expected": "Texto curto",
+      "predicted": "RG",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "CNH",
+      "expected": "CNH",
+      "predicted": "CNH",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Título de eleitor",
+      "expected": "Título de eleitor",
+      "predicted": "Título de eleitor",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "PIS",
+      "expected": "PIS/PASEP/NIS",
+      "predicted": "PIS/PASEP/NIS",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Cartão do SUS",
+      "expected": "CNS (Cartão SUS)",
+      "predicted": "CNS (Cartão SUS)",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Nome da mãe",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.65,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Cidade de nascimento",
+      "expected": "Cidade",
+      "predicted": "Data de nascimento",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "UF de nascimento",
+      "expected": "UF",
+      "predicted": "Data de nascimento",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Nacionalidade",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Profissão",
+      "expected": "Cargo",
+      "predicted": "Cargo",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Estado civil (texto)",
+      "expected": "Estado civil",
+      "predicted": "Estado civil",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Passaporte",
+      "expected": "Passaporte",
+      "predicted": "Passaporte",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Nascimento dd/mm/aaaa",
+      "expected": "Data de nascimento",
+      "predicted": "Data de nascimento",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Idade",
+      "expected": "Idade",
+      "predicted": "Idade",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-fisica",
+      "field": "Nome social",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.65,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "CNPJ",
+      "expected": "CNPJ",
+      "predicted": "CNPJ",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Razão social",
+      "expected": "Razão social",
+      "predicted": "Razão social",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Nome fantasia",
+      "expected": "Nome fantasia",
+      "predicted": "Nome fantasia",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Inscrição estadual",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Site type=url",
+      "expected": "URL",
+      "predicted": "URL",
+      "confidence": 0.9,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "E-mail comercial (type=text)",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Telefone comercial",
+      "expected": "Telefone",
+      "predicted": "Telefone",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Segundo Telefone, mesmo rótulo",
+      "expected": "Telefone",
+      "predicted": "Telefone",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Responsável",
+      "expected": "Nome completo",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "CPF do responsável",
+      "expected": "CPF",
+      "predicted": "CPF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Cargo",
+      "expected": "Cargo",
+      "predicted": "Cargo",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Valor / cpf_valor",
+      "expected": "Valor monetário",
+      "predicted": "CPF",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "pessoa-juridica",
+      "field": "Nº de funcionários",
+      "expected": "Número inteiro",
+      "predicted": "Número inteiro",
+      "confidence": 0.6,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "URL do webhook",
+      "expected": "URL",
+      "predicted": "URL",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Domínio",
+      "expected": "Domínio",
+      "predicted": "Domínio",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Endereço IP",
+      "expected": "IPv4",
+      "predicted": "IPv4",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "IPv6",
+      "expected": "IPv6",
+      "predicted": "IPv6",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "MAC",
+      "expected": "Endereço MAC",
+      "predicted": "Endereço MAC",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Porta",
+      "expected": "Porta",
+      "predicted": "Porta",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Slug",
+      "expected": "Slug",
+      "predicted": "Slug",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "UUID",
+      "expected": "UUID",
+      "predicted": "UUID",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Horário type=time",
+      "expected": "Hora",
+      "predicted": "Hora",
+      "confidence": 0.85,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "datetime-local",
+      "expected": "Data e hora",
+      "predicted": "Data e hora",
+      "confidence": 0.8,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Cor type=color",
+      "expected": "Cor",
+      "predicted": "Cor",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "SKU",
+      "expected": "SKU",
+      "predicted": "SKU",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "tecnico",
+      "field": "Código de barras",
+      "expected": "EAN-13",
+      "predicted": "EAN-13",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "troca-senha",
+      "field": "Senha atual",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "troca-senha",
+      "field": "Nova senha",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "atributo autocomplete",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "troca-senha",
+      "field": "Confirmar nova senha",
+      "expected": "Cópia de outra coluna",
+      "predicted": "Cópia de outra coluna",
+      "confidence": 0.85,
+      "source": "confirmação",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "troca-senha",
+      "field": "E-mail cadastrado (type=text)",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "uploads",
+      "field": "Upload visível",
+      "expected": "Upload",
+      "predicted": "Upload",
+      "confidence": 0.95,
+      "source": "campo de upload",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "uploads",
+      "field": "Upload escondido na área de arrastar",
+      "expected": "Upload",
+      "predicted": "ignorar",
+      "confidence": null,
+      "source": "ignorado",
+      "ok": false
+    },
+    {
+      "set": "forms",
+      "page": "uploads",
+      "field": "Upload escondido com label visível",
+      "expected": "Upload",
+      "predicted": "Upload",
+      "confidence": 0.95,
+      "source": "campo de upload",
+      "ok": true
+    },
+    {
+      "set": "forms",
+      "page": "uploads",
+      "field": "Upload com opacity 0 sobre o botão",
+      "expected": "Upload",
+      "predicted": "Upload",
+      "confidence": 0.95,
+      "source": "campo de upload",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Nome do paciente",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.65,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Data de nasc.",
+      "expected": "Data de nascimento",
+      "predicted": "Data",
+      "confidence": 0.7,
+      "source": "label",
+      "ok": false
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Sexo (select)",
+      "expected": "Lista de opções",
+      "predicted": "Lista de opções",
+      "confidence": 0.9,
+      "source": "opções do controle",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "CNS",
+      "expected": "CNS (Cartão SUS)",
+      "predicted": "CNS (Cartão SUS)",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "CPF / pac_doc",
+      "expected": "CPF",
+      "predicted": "CPF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Nome do responsável",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.65,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Telefone do responsável",
+      "expected": "Telefone",
+      "predicted": "Telefone",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Naturalidade",
+      "expected": "Cidade",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Convênio",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Nº da carteirinha",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Logradouro",
+      "expected": "Endereço",
+      "predicted": "Endereço",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Nº",
+      "expected": "Número do endereço",
+      "predicted": "Número do endereço",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Cidade",
+      "expected": "Cidade",
+      "predicted": "Cidade",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Upload escondido no label",
+      "expected": "Upload",
+      "predicted": "Upload",
+      "confidence": 0.95,
+      "source": "campo de upload",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Queixa principal",
+      "expected": "Descrição",
+      "predicted": "Descrição",
+      "confidence": 0.6,
+      "source": "tipo do controle",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Peso",
+      "expected": "Decimal",
+      "predicted": "Decimal",
+      "confidence": 0.6,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "cadastro-paciente",
+      "field": "Altura",
+      "expected": "Número inteiro",
+      "predicted": "Número inteiro",
+      "confidence": 0.6,
+      "source": "tipo do input",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Seu e-mail (div como rótulo)",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Nome / firstName",
+      "expected": "Nome",
+      "predicted": "Nome",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Sobrenome / lastName",
+      "expected": "Sobrenome",
+      "predicted": "Sobrenome",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "CPF / customer.document",
+      "expected": "CPF",
+      "predicted": "CPF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Telefone type=tel",
+      "expected": "Telefone",
+      "predicted": "Telefone",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "CEP / postalCode",
+      "expected": "CEP",
+      "predicted": "CEP",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Endereço / street",
+      "expected": "Endereço",
+      "predicted": "Endereço",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Número / shipping.number",
+      "expected": "Número do endereço",
+      "predicted": "Número do endereço",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Complemento opcional",
+      "expected": "Complemento",
+      "predicted": "Complemento",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Bairro / neighborhood",
+      "expected": "Bairro",
+      "predicted": "Bairro",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Cidade / shipping.city",
+      "expected": "Cidade",
+      "predicted": "Cidade",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Estado / shipping.state",
+      "expected": "UF",
+      "predicted": "UF",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Destinatário",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.6,
+      "source": "nome/id/placeholder",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "cardNumber",
+      "expected": "Cartão",
+      "predicted": "Cartão",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Vencimento MM/AA",
+      "expected": "Validade (MM/AA)",
+      "predicted": "Validade (MM/AA)",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Código de segurança",
+      "expected": "CVV",
+      "predicted": "CVV",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "Cupom",
+      "expected": "Texto curto",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "checkout-loja",
+      "field": "honeypot fora da tela",
+      "expected": "ignorar",
+      "predicted": "Texto curto",
+      "confidence": 0.3,
+      "source": "padrão",
+      "ok": false
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Email or username",
+      "expected": "Usuário",
+      "predicted": "Usuário",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Password / credential",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Full name / displayName",
+      "expected": "Nome completo",
+      "predicted": "Nome completo",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Work email",
+      "expected": "E-mail",
+      "predicted": "E-mail",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Company / org",
+      "expected": "Razão social",
+      "predicted": "Razão social",
+      "confidence": 0.75,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Job title / role",
+      "expected": "Cargo",
+      "predicted": "Cargo",
+      "confidence": 0.8,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Password (cadastro)",
+      "expected": "Senha",
+      "predicted": "Senha",
+      "confidence": 0.95,
+      "source": "label",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "Confirm password",
+      "expected": "Cópia de outra coluna",
+      "predicted": "Cópia de outra coluna",
+      "confidence": 0.85,
+      "source": "confirmação",
+      "ok": true
+    },
+    {
+      "set": "cego",
+      "page": "login-sso",
+      "field": "6-digit code / mfa",
+      "expected": "Código OTP",
+      "predicted": "Código OTP",
+      "confidence": 0.75,
+      "source": "nome/id/placeholder",
+      "ok": true
+    }
+  ]
+}

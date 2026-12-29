@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · pagamento</title></head>
+<body>
+  <form>
+    <h1>Pagamento</h1>
+    <label for="cc">Número do cartão</label><input id="cc" name="card" autocomplete="cc-number" data-expect="Cartão" data-case="Número do cartão">
+    <label for="nc">Nome impresso no cartão</label><input id="nc" name="card_name" autocomplete="cc-name" data-expect="Nome completo" data-case="Nome no cartão">
+    <label for="val">Validade</label><input id="val" name="card_exp" placeholder="MM/AA" data-expect="Validade (MM/AA)" data-case="Validade MM/AA">
+    <label for="cvv">CVV</label><input id="cvv" name="card_cvv" maxlength="4" data-expect="CVV" data-case="CVV">
+    <label for="par">Parcelas</label><select id="par" name="parcelas" data-expect="Lista de opções" data-case="Parcelas"><option>1x</option><option>2x</option><option>3x</option></select>
+    <label for="vl">Valor da compra</label><input id="vl" name="valor" data-expect="Valor monetário" data-case="Valor da compra">
+    <label for="pix">Chave PIX</label><input id="pix" name="pix" data-expect="Chave PIX" data-case="Chave PIX">
+    <label for="ag">Agência</label><input id="ag" name="agencia" data-expect="Conta bancária" data-case="Agência">
+    <label for="ct">Conta corrente</label><input id="ct" name="conta" data-expect="Conta bancária" data-case="Conta corrente">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

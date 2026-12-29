@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus cego · cadastro-paciente</title></head>
+<body>
+  <form>
+    <h1>Ficha do paciente</h1>
+    <fieldset><legend>Paciente</legend>
+      <label>Nome do paciente <input name="pac_nome" data-expect="Nome completo" data-case="Nome do paciente"></label>
+      <label>Data de nasc. <input name="pac_dtnasc" placeholder="__/__/____" data-expect="Data de nascimento" data-case="Data de nasc."></label>
+      <label>Sexo <select name="pac_sexo" data-expect="Lista de opções" data-case="Sexo (select)"><option>F</option><option>M</option></select></label>
+      <label>CNS <input name="pac_cns" data-expect="CNS (Cartão SUS)" data-case="CNS"></label>
+      <label>CPF <input name="pac_doc" data-expect="CPF" data-case="CPF / pac_doc"></label>
+      <label>Nome do responsável <input name="resp_nome" data-expect="Nome completo" data-case="Nome do responsável"></label>
+      <label>Telefone do responsável <input name="resp_fone" data-expect="Telefone" data-case="Telefone do responsável"></label>
+      <label>Naturalidade <input name="pac_naturalidade" data-expect="Cidade" data-case="Naturalidade"></label>
+      <label>Convênio <input name="convenio" data-expect="Texto curto" data-case="Convênio"></label>
+      <label>Nº da carteirinha <input name="carteirinha" data-expect="Texto curto" data-case="Nº da carteirinha"></label>
+    </fieldset>
+    <fieldset><legend>Endereço</legend>
+      <label>Logradouro <input name="end_logr" data-expect="Endereço" data-case="Logradouro"></label>
+      <label>Nº <input name="end_num" data-expect="Número do endereço" data-case="Nº"></label>
+      <label>Cidade <input name="end_cid" data-expect="Cidade" data-case="Cidade"></label>
+    </fieldset>
+    <label>Anexar pedido médico <input name="pedido" type="file" accept="application/pdf,image/*" style="display:none" data-expect="Upload" data-case="Upload escondido no label"></label>
+    <label>Queixa principal <textarea name="queixa" data-expect="Descrição" data-case="Queixa principal"></textarea></label>
+    <label>Peso (kg) <input name="peso" type="number" step="0.1" data-expect="Decimal" data-case="Peso"></label>
+    <label>Altura (cm) <input name="altura" type="number" data-expect="Número inteiro" data-case="Altura"></label>
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

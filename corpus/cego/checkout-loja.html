@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus cego · checkout-loja</title></head>
+<body>
+  <form id="checkout">
+    <section><h2>Identificação</h2>
+      <div class="fg"><div class="lb">Seu e-mail</div><input name="customer.email" data-expect="E-mail" data-case="Seu e-mail (div como rótulo)"></div>
+      <div class="fg"><div class="lb">Nome</div><input name="customer.firstName" data-expect="Nome" data-case="Nome / firstName"></div>
+      <div class="fg"><div class="lb">Sobrenome</div><input name="customer.lastName" data-expect="Sobrenome" data-case="Sobrenome / lastName"></div>
+      <div class="fg"><div class="lb">CPF</div><input name="customer.document" inputmode="numeric" data-expect="CPF" data-case="CPF / customer.document"></div>
+      <div class="fg"><div class="lb">Telefone</div><input name="customer.phone" type="tel" data-expect="Telefone" data-case="Telefone type=tel"></div>
+    </section>
+    <section><h2>Entrega</h2>
+      <div class="fg"><div class="lb">CEP</div><input name="shipping.postalCode" data-expect="CEP" data-case="CEP / postalCode"></div>
+      <div class="fg"><div class="lb">Endereço</div><input name="shipping.street" data-expect="Endereço" data-case="Endereço / street"></div>
+      <div class="fg"><div class="lb">Número</div><input name="shipping.number" data-expect="Número do endereço" data-case="Número / shipping.number"></div>
+      <div class="fg"><div class="lb">Complemento (opcional)</div><input name="shipping.complement" data-expect="Complemento" data-case="Complemento opcional"></div>
+      <div class="fg"><div class="lb">Bairro</div><input name="shipping.neighborhood" data-expect="Bairro" data-case="Bairro / neighborhood"></div>
+      <div class="fg"><div class="lb">Cidade</div><input name="shipping.city" data-expect="Cidade" data-case="Cidade / shipping.city"></div>
+      <div class="fg"><div class="lb">Estado</div><input name="shipping.state" data-expect="UF" data-case="Estado / shipping.state"></div>
+      <div class="fg"><div class="lb">Destinatário</div><input name="shipping.receiverName" data-expect="Nome completo" data-case="Destinatário"></div>
+    </section>
+    <section><h2>Pagamento</h2>
+      <div class="fg"><div class="lb">Número do cartão</div><input name="payment.cardNumber" inputmode="numeric" data-expect="Cartão" data-case="cardNumber"></div>
+      <div class="fg"><div class="lb">Vencimento</div><input name="payment.expiry" placeholder="MM/AA" data-expect="Validade (MM/AA)" data-case="Vencimento MM/AA"></div>
+      <div class="fg"><div class="lb">Código de segurança</div><input name="payment.securityCode" data-expect="CVV" data-case="Código de segurança"></div>
+      <div class="fg"><div class="lb">Cupom de desconto</div><input name="coupon" data-expect="Texto curto" data-case="Cupom"></div>
+    </section>
+    <input name="hp_field" style="position:absolute;left:-5000px" tabindex="-1" aria-hidden="true" data-expect="ignorar" data-case="honeypot fora da tela">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

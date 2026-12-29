@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · tecnico</title></head>
+<body>
+  <form>
+    <h1>Integração</h1>
+    <label for="wh">URL do webhook</label><input id="wh" name="webhook_url" data-expect="URL" data-case="URL do webhook">
+    <label for="dom">Domínio</label><input id="dom" name="dominio" data-expect="Domínio" data-case="Domínio">
+    <label for="ip">Endereço IP</label><input id="ip" name="ip" data-expect="IPv4" data-case="Endereço IP">
+    <label for="ip6">IPv6</label><input id="ip6" name="ipv6" data-expect="IPv6" data-case="IPv6">
+    <label for="mac">Endereço MAC</label><input id="mac" name="mac" data-expect="Endereço MAC" data-case="MAC">
+    <label for="porta">Porta</label><input id="porta" name="porta" type="number" data-expect="Porta" data-case="Porta">
+    <label for="slug">Slug</label><input id="slug" name="slug" data-expect="Slug" data-case="Slug">
+    <label for="uuid">ID do cliente (UUID)</label><input id="uuid" name="client_id" data-expect="UUID" data-case="UUID">
+    <label for="hora">Horário</label><input id="hora" name="horario" type="time" data-expect="Hora" data-case="Horário type=time">
+    <label for="dh">Agendar para</label><input id="dh" name="agendamento" type="datetime-local" data-expect="Data e hora" data-case="datetime-local">
+    <label for="cor">Cor do tema</label><input id="cor" name="cor" type="color" data-expect="Cor" data-case="Cor type=color">
+    <label for="sku">SKU</label><input id="sku" name="sku" data-expect="SKU" data-case="SKU">
+    <label for="ean">Código de barras</label><input id="ean" name="ean" data-expect="EAN-13" data-case="Código de barras">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

@@ -1,3 +1,4 @@
+import { gs1Digit } from './check-digits.ts'
 import { create } from 'qrcode'
 
 const EAN_L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011']
@@ -30,14 +31,10 @@ const CODE128 = [
   '11010011100', '1100011101011',
 ]
 
+export const eanCheck = (digits12: string) => gs1Digit(digits12.slice(0, 12))
+
 const START_B = 104
 const STOP = 106
-
-export function eanCheck(digits12: string) {
-  let sum = 0
-  for (let index = 0; index < 12; index += 1) sum += Number(digits12[index]) * (index % 2 === 0 ? 1 : 3)
-  return (10 - (sum % 10)) % 10
-}
 
 export function encodeEan13(digits: string, badCheck: boolean) {
   const clean = digits.replace(/\s/g, '')

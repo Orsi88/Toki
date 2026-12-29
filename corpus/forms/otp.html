@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · otp</title></head>
+<body>
+  <form>
+    <h1>Digite o código enviado por SMS</h1>
+    <div role="group" aria-label="Código de verificação">
+      <input name="d1" maxlength="1" inputmode="numeric" aria-label="Dígito 1" data-expect="Código OTP" data-case="Caixa 1 de 6">
+      <input name="d2" maxlength="1" inputmode="numeric" aria-label="Dígito 2" data-expect="Código OTP" data-case="Caixa 2 de 6">
+      <input name="d3" maxlength="1" inputmode="numeric" aria-label="Dígito 3" data-expect="Código OTP" data-case="Caixa 3 de 6">
+    </div>
+  </form>
+  <form>
+    <input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" data-expect="Código OTP" data-case="autocomplete=one-time-code">
+  </form>
+  <form>
+    <label for="tk">Token</label><input id="tk" name="token" maxlength="6" data-expect="Código OTP" data-case="Token visível">
+  </form>
+  <form>
+    <label for="cv">Código de verificação</label><input id="cv" name="codigo" data-expect="Código OTP" data-case="Código de verificação">
+  </form>
+  <form>
+    <label for="pin">Digite o PIN de 4 dígitos</label><input id="pin" name="pin" maxlength="4" inputmode="numeric" data-expect="Código OTP" data-case="PIN">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

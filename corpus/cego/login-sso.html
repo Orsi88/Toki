@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus cego · login-sso</title></head>
+<body>
+  <form>
+    <h1>Sign in</h1>
+    <label for="a">Email or username</label><input id="a" name="identifier" data-expect="Usuário" data-case="Email or username">
+    <label for="b">Password</label><input id="b" name="credential" type="password" data-expect="Senha" data-case="Password / credential">
+    <label><input type="checkbox" name="keep"> Keep me signed in</label>
+    <a href="#">Forgot password?</a>
+  </form>
+  <form>
+    <h1>Create account</h1>
+    <label for="c">Full name</label><input id="c" name="displayName" data-expect="Nome completo" data-case="Full name / displayName">
+    <label for="d">Work email</label><input id="d" name="workEmail" data-expect="E-mail" data-case="Work email">
+    <label for="e">Company</label><input id="e" name="org" data-expect="Razão social" data-case="Company / org">
+    <label for="f">Job title</label><input id="f" name="role" data-expect="Cargo" data-case="Job title / role">
+    <label for="g">Password</label><input id="g" name="pw1" type="password" data-expect="Senha" data-case="Password (cadastro)">
+    <label for="h">Confirm password</label><input id="h" name="pw2" type="password" data-expect="Cópia de outra coluna" data-case="Confirm password">
+    <label for="i">Enter the 6-digit code</label><input id="i" name="mfa" inputmode="numeric" maxlength="6" data-expect="Código OTP" data-case="6-digit code / mfa">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

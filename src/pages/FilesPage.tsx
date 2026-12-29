@@ -30,6 +30,7 @@ export function FilesPage({
     nome: String(config.nome || 'arquivo_teste'),
     nomeVar: String(config.nomeVar || 'Simples'),
     vazio: Boolean(config.vazio),
+    tamFixo: Boolean(config.tamFixo),
     tam: Number(config.tam ?? 1),
     unid: String(config.unid || 'MB'),
     conteudo: String(config.conteudo || 'Estrutura real'),

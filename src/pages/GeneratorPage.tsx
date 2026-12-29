@@ -7,7 +7,7 @@ import { FieldList, Switch, Tip, fieldOptions, fieldVisible, type EngineField } 
 import { EdgeCases } from '../ui/EdgeCases.tsx'
 import { TypeStrip } from '../ui/TypeStrip.tsx'
 import { optionIcon } from '../ui/optionIcon.ts'
-import { isColor, isMeasure, parseColor } from '../domain/values.ts'
+import { isColor, parseColor } from '../domain/values.ts'
 import { CoordinateMap, ValueResults } from '../ui/Results.tsx'
 import { VaryButton } from '../ui/VaryButton.tsx'
 import { IconButton } from '../ui/IconButton.tsx'
@@ -72,7 +72,8 @@ function validate(id: string, config: Config) {
       if (!Number.isFinite(alpha) || alpha < 0 || alpha > 100) return 'O alfa precisa estar entre 0 e 100.'
     }
   }
-  if (id === 'numero' && (isMeasure(String(config.tipo)) || config.tipo === 'Ponto cartesiano' || config.tipo === 'Pontos de função') && Number(config.min) > Number(config.max)) {
+  if (id === 'data' && Number(config.anoMin) > Number(config.anoMax)) return 'O ano mínimo está acima do máximo.'
+  if (id === 'numero' && !isColor(String(config.tipo)) && Number(config.min) > Number(config.max)) {
     return 'O mínimo está acima do máximo.'
   }
   if (id === 'mapa' && config.regiao === 'Informada') {

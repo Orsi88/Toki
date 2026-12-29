@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · troca-senha</title></head>
+<body>
+  <form>
+    <h1>Alterar senha</h1>
+    <label for="a">Senha atual</label><input id="a" name="senha_atual" type="password" autocomplete="current-password" data-expect="Senha" data-case="Senha atual">
+    <label for="n">Nova senha</label><input id="n" name="senha_nova" type="password" autocomplete="new-password" data-expect="Senha" data-case="Nova senha">
+    <label for="c">Confirmar nova senha</label><input id="c" name="senha_confirma" type="password" autocomplete="new-password" data-expect="Cópia de outra coluna" data-case="Confirmar nova senha">
+    <button>Salvar</button>
+  </form>
+  <form>
+    <h2>Redefinir senha</h2>
+    <label for="re">E-mail cadastrado</label><input id="re" name="recuperar" data-expect="E-mail" data-case="E-mail cadastrado (type=text)">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

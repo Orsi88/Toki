@@ -1,12 +1,13 @@
+import { accessKeyChecks, ieChecks } from '../fiscal.ts'
+import { officialChecks } from '../official.ts'
+import { PASSWORD_RULES, UF_DATA, cnhDigits, rgDigit } from '../br.ts'
+import { cnsChecks, passaporteChecks, pisChecks, placaChecks, renavamChecks, tituloChecks } from './more.ts'
+import { foreignChecks, mrzChecks } from '../foreign-docs.ts'
 import { bad, emptyInput, fmtDate, lines, ok, verdict, warn, type Check, type Outcome } from './verdict.ts'
 
 const FISCAL: Record<string, string> = { 0: 'RS', 1: 'DF, GO, MS, MT e TO', 2: 'AC, AM, AP, PA, RO e RR', 3: 'CE, MA e PI', 4: 'AL, PB, PE e RN', 5: 'BA e SE', 6: 'MG', 7: 'ES e RJ', 8: 'SP', 9: 'PR e SC' }
 const DDD: Record<number, string> = {}
-for (const [uf, codes] of Object.entries({
-  SP: [11, 12, 13, 14, 15, 16, 17, 18, 19], RJ: [21, 22, 24], ES: [27, 28], MG: [31, 32, 33, 34, 35, 37, 38], PR: [41, 42, 43, 44, 45, 46],
-  SC: [47, 48, 49], RS: [51, 53, 54, 55], DF: [61], GO: [62, 64], TO: [63], MT: [65, 66], MS: [67], AC: [68], RO: [69], BA: [71, 73, 74, 75, 77],
-  SE: [79], PE: [81, 87], AL: [82], PB: [83], RN: [84], CE: [85, 88], PI: [86, 89], PA: [91, 93, 94], AM: [92, 97], RR: [95], AP: [96], MA: [98, 99],
-})) for (const code of codes) DDD[code] = uf
+for (const [uf, info] of Object.entries(UF_DATA)) for (const code of info.ddd) DDD[code] = uf
 const CEP_REGION = ['SP (capital e região)', 'SP (interior)', 'RJ e ES', 'MG', 'BA e SE', 'PE, AL, PB e RN', 'CE, PI, MA, PA, AM, AC, AP e RR', 'DF, GO, TO, MT, MS e RO', 'PR e SC', 'RS']
 
 export function cpfValid(value: string) {
@@ -152,10 +153,41 @@ function nameChecks(value: string): Check[] {
   return checks
 }
 
+function rgChecks(value: string): Check[] {
+  const clean = value.replace(/[.\-\s]/g, '').toUpperCase()
+  if (!/^\d{8}[\dX]$/.test(clean)) return [bad('Formato', 'Esperado 8 dígitos e o verificador (0-9 ou X), como 12.345.678-9.')]
+  const right = rgDigit(clean.slice(0, 8))
+  return [
+    ok('Formato', /^\d{2}\.\d{3}\.\d{3}-[\dX]$/i.test(value) ? 'Com máscara 00.000.000-0.' : 'Sem a máscara 00.000.000-0.'),
+    right === clean[8] ? ok('Dígito (regra usual de SP)', 'Confere.') : warn('Dígito (regra usual de SP)', `Pela regra de SP seria ${right}. Outras UFs usam regras próprias; a regra não é oficial.`),
+  ]
+}
+
+function cnhChecks(value: string): Check[] {
+  const digits = value.replace(/\D/g, '')
+  if (/[^\d\s.-]/.test(value) || digits.length !== 11) return [bad('Tamanho', `${digits.length} dígitos; a CNH tem 11.`)]
+  if (/^(\d)\1{10}$/.test(digits)) return [bad('Repetição', 'Todos os dígitos iguais.')]
+  const right = cnhDigits(digits.slice(0, 9))
+  return [right === digits.slice(9) ? ok('Dígitos verificadores', 'Conferem pelo algoritmo dos validadores públicos (o DENATRAN não publica os pesos).') : bad('Dígitos verificadores', `Seriam ${right} pelo algoritmo dos validadores públicos.`)]
+}
+
+function passwordChecks(value: string): Check[] {
+  const checks: Check[] = [value.length >= 8 ? ok('Tamanho', `${value.length} caracteres.`) : warn('Tamanho', `${value.length} caracteres: abaixo de 8.`)]
+  for (const [label, pattern] of PASSWORD_RULES) checks.push(pattern.test(value) ? ok(label, 'Tem.') : warn(label, 'Não tem.'))
+  if (/\s/.test(value)) checks.push(warn('Espaços', 'Tem espaço.'))
+  return checks
+}
+
 export function detectPerson(value: string) {
   const digits = value.replace(/\D/g, '')
   if (value.includes('@')) return 'E-mail'
+  if (/^\d{6}[A-Z0-9]{12}\d{26}$/i.test(value.replace(/\s/g, ''))) return 'Chave de acesso'
   if (/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(value)) return 'CPF'
+  if (/^\d{2}\.\d{3}\.\d{3}-[\dX]$/i.test(value)) return 'RG'
+  if (/^\d{3}\.\d{5}\.\d{2}-\d$/.test(value)) return 'PIS'
+  if (/^[A-Z]{3}\d[A-Z]\d{2}$|^[A-Z]{3}-\d{4}$/i.test(value.trim())) return 'Placa'
+  if (/^\d{3} \d{4} \d{4} \d{4}$/.test(value)) return 'CNS'
+  if (/^\d{4} \d{4} \d{4}$/.test(value)) return 'Título de eleitor'
   if (/^[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}\/?[0-9A-Z]{4}-?\d{2}$/i.test(value) && value.replace(/[./-]/g, '').length === 14) return 'CNPJ'
   if (/^\d{5}-\d{3}$/.test(value) || (/^\d{8}$/.test(value))) return 'CEP'
   if (/^(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})$/.test(value)) return 'Nascimento'
@@ -166,20 +198,31 @@ export function detectPerson(value: string) {
   return 'Nome'
 }
 
-export function validatePeople(text: string, tipo: string, day: Date): Outcome {
+export function validatePeople(text: string, tipo: string, day: Date, uf = '', table = 'Banco (COMPE)', ncmNames?: Record<string, string>, docId = ''): Outcome {
   const items = lines(text)
   if (!items.length) return emptyInput()
+  if (tipo === 'MRZ') {
+    // Cada documento ocupa 2 linhas de 44 (TD3) ou 3 de 30 (TD1); uma linha de outro tamanho é conferida sozinha.
+    const docs: string[] = []
+    for (let i = 0; i < items.length;) {
+      const size = items[i].replace(/\s/g, '').length
+      const take = size === 44 ? 2 : size === 30 ? 3 : 1
+      docs.push(items.slice(i, i + take).join('\n'))
+      i += take
+    }
+    return { verdicts: docs.map((doc) => verdict(doc, mrzChecks(doc), { ok: 'MRZ válido', bad: 'MRZ inválido', warn: 'MRZ com ressalva' })) }
+  }
   const seen = new Map<string, number>()
   return {
     verdicts: items.map((item) => {
       const kind = tipo === 'Detectar' ? detectPerson(item) : tipo
       const checks: Check[] = tipo === 'Detectar' ? [ok('Reconhecido como', kind)] : []
-      checks.push(...(kind === 'CPF' ? cpfChecks(item) : kind === 'CNPJ' ? cnpjChecks(item) : kind === 'E-mail' ? emailChecks(item) : kind === 'Telefone' ? phoneChecks(item) : kind === 'CEP' ? cepChecks(item) : kind === 'Nascimento' ? birthChecks(item, day) : nameChecks(item)))
-      const normal = `${kind}:${['CPF', 'CNPJ', 'Telefone', 'CEP'].includes(kind) ? item.replace(/\W/g, '').toUpperCase() : item.toLowerCase()}`
+      checks.push(...(kind === 'CPF' ? cpfChecks(item) : kind === 'CNPJ' ? cnpjChecks(item) : kind === 'E-mail' ? emailChecks(item) : kind === 'Telefone' ? phoneChecks(item) : kind === 'CEP' ? cepChecks(item) : kind === 'Nascimento' ? birthChecks(item, day) : kind === 'RG' ? rgChecks(item) : kind === 'CNH' ? cnhChecks(item) : kind === 'Senha' ? passwordChecks(item) : kind === 'PIS' ? pisChecks(item) : kind === 'Título de eleitor' ? tituloChecks(item) : kind === 'CNS' ? cnsChecks(item) : kind === 'RENAVAM' ? renavamChecks(item) : kind === 'Placa' ? placaChecks(item) : kind === 'Passaporte' ? passaporteChecks(item) : kind === 'Inscrição Estadual' ? ieChecks(item, uf || undefined) : kind === 'Chave de acesso' ? accessKeyChecks(item) : kind === 'Código oficial' ? officialChecks(table, item, ncmNames) : kind === 'Documento estrangeiro' ? foreignChecks(docId, item) : nameChecks(item)))
+      const normal = `${kind}:${['CPF', 'CNPJ', 'Telefone', 'CEP', 'RG', 'CNH', 'PIS', 'Título de eleitor', 'CNS', 'RENAVAM', 'Placa', 'Passaporte', 'Inscrição Estadual', 'Chave de acesso'].includes(kind) ? item.replace(/\W/g, '').toUpperCase() : item.toLowerCase()}`
       const before = seen.get(normal) ?? 0
       seen.set(normal, before + 1)
       if (before) checks.push(warn('Duplicidade', 'O mesmo valor já apareceu antes na lista.'))
-      return verdict(item, checks, { ok: `${kind} válido`, bad: `${kind} inválido`, warn: `${kind} com ressalva` })
+      return verdict(item, checks, kind === 'Código oficial' || (kind === 'Documento estrangeiro' && !docId) ? undefined : { ok: `${kind} válido`, bad: `${kind} inválido`, warn: `${kind} com ressalva` })
     }),
   }
 }

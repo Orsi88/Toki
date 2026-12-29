@@ -1,4 +1,4 @@
-import { luhn } from './finance.ts'
+import { luhnValid } from '../check-digits.ts'
 import { cnpjValid, cpfValid, parseBirth } from './people.ts'
 import { detectDelimiter, splitCsv } from './structured.ts'
 import { bad, emptyInput, ok, plural, verdict, warn, type Check, type Outcome } from './verdict.ts'
@@ -14,7 +14,7 @@ const KINDS: Kind[] = [
   { name: 'CEP', test: (value) => /^\d{5}-?\d{3}$/.test(value) },
   { name: 'Telefone', test: (value) => /^(\+?55)?\s*\(?\d{2}\)?\s*9?\d{4}-?\d{4}$/.test(value) },
   { name: 'Data', test: (value) => /^(\d{2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2})/.test(value), valid: (value) => parseBirth(value.slice(0, 10))?.exists ?? true },
-  { name: 'Cartão', test: (value) => /^(\d[\s-]?){13,19}$/.test(value), valid: (value) => luhn(value.replace(/\D/g, '')) },
+  { name: 'Cartão', test: (value) => /^(\d[\s-]?){13,19}$/.test(value), valid: (value) => luhnValid(value.replace(/\D/g, '')) },
   { name: 'Booleano', test: (value) => /^(true|false|sim|não|nao|0|1)$/i.test(value) },
   { name: 'Número', test: (value) => /^-?(\d{1,3}(\.\d{3})*|\d+)(,\d+)?$|^-?\d+(\.\d+)?$/.test(value) },
   { name: 'UUID', test: (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) },

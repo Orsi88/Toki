@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · pessoa-fisica</title></head>
+<body>
+  <form>
+    <h1>Dados pessoais</h1>
+    <label for="rg">RG</label><input id="rg" name="rg" data-expect="RG" data-case="RG">
+    <label for="oe">Órgão emissor</label><input id="oe" name="rg_orgao" data-expect="Texto curto" data-case="Órgão emissor / rg_orgao">
+    <label for="cnh">Número da CNH</label><input id="cnh" name="cnh" data-expect="CNH" data-case="CNH">
+    <label for="te">Título de eleitor</label><input id="te" name="titulo" data-expect="Título de eleitor" data-case="Título de eleitor">
+    <label for="pis">PIS/PASEP</label><input id="pis" name="pis" data-expect="PIS/PASEP/NIS" data-case="PIS">
+    <label for="sus">Cartão do SUS</label><input id="sus" name="cns" data-expect="CNS (Cartão SUS)" data-case="Cartão do SUS">
+    <label for="mae">Nome da mãe</label><input id="mae" name="nome_mae" data-expect="Nome completo" data-case="Nome da mãe">
+    <label for="cn">Cidade de nascimento</label><input id="cn" name="cidade_nascimento" data-expect="Cidade" data-case="Cidade de nascimento">
+    <label for="un">UF de nascimento</label><input id="un" name="uf_nascimento" maxlength="2" data-expect="UF" data-case="UF de nascimento">
+    <label for="nac">Nacionalidade</label><input id="nac" name="nacionalidade" data-expect="Texto curto" data-case="Nacionalidade">
+    <label for="prof">Profissão</label><input id="prof" name="profissao" data-expect="Cargo" data-case="Profissão">
+    <label for="ec">Estado civil</label><input id="ec" name="estado_civil" data-expect="Estado civil" data-case="Estado civil (texto)">
+    <label for="pp">Passaporte</label><input id="pp" name="passaporte" data-expect="Passaporte" data-case="Passaporte">
+    <label for="dn">Nascimento</label><input id="dn" name="dt_nasc" placeholder="dd/mm/aaaa" data-expect="Data de nascimento" data-case="Nascimento dd/mm/aaaa">
+    <label for="id">Idade</label><input id="id" name="idade" type="number" data-expect="Idade" data-case="Idade">
+    <label for="ns">Nome social</label><input id="ns" name="nome_social" data-expect="Nome completo" data-case="Nome social">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

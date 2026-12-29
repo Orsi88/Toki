@@ -2,7 +2,7 @@
 // e copia. Abrir o menu concede activeTab, então funciona em qualquer site sem permissão ampla.
 const E = globalThis.TokiEngine
 const $ = (selector) => document.querySelector(selector)
-const DEFAULT_URL = 'http://localhost:5173/'
+const DEFAULT_URL = 'https://toki.observer/'
 let rule = 'Válido'
 let last = null
 
@@ -22,11 +22,11 @@ async function copy(text) {
   return Promise.race([navigator.clipboard.writeText(text).then(() => true, () => false), timeout])
 }
 
-async function insert(value) {
+async function insert(value, valid = true) {
   const { id } = await tab()
   const run = async (allFrames) => {
     await chrome.scripting.executeScript({ target: { tabId: id, allFrames }, files: ['fill.js'] })
-    const results = await chrome.scripting.executeScript({ target: { tabId: id, allFrames }, func: (text) => globalThis.TokiFill.insertFocused(text), args: [value] })
+    const results = await chrome.scripting.executeScript({ target: { tabId: id, allFrames }, func: (text, adjust) => globalThis.TokiFill.insertFocused(text, adjust), args: [value, valid] })
     return results.map((item) => item.result).find((item) => item?.ok)
   }
   try {
@@ -50,9 +50,10 @@ function result(type, value, note, tone) {
 
 async function apply(type, value, ok) {
   last = { type, value }
-  const [inserted, copied] = await Promise.all([insert(value), copy(value)])
+  const [inserted, copied] = await Promise.all([insert(value, ok), copy(value)])
   const validity = ok ? 'válido' : 'inválido'
-  if (inserted) result(type, value, `${validity} · inserido em “${inserted.label}”${copied ? ' e copiado' : ''}`, 'ok')
+  const adjusted = inserted && inserted.value !== value ? ` como “${inserted.value}” (limites do campo)` : ''
+  if (inserted) result(type, value, `${validity} · inserido em “${inserted.label}”${adjusted}${copied ? ' e copiado' : ''}`, inserted.fits === false ? 'warn' : 'ok')
   else result(type, value, `${validity} · ${copied ? 'copiado' : 'não copiado'} (nenhum campo selecionado na página)`, copied ? '' : 'warn')
 }
 
@@ -97,7 +98,7 @@ async function startForm(mode) {
   const { id } = await tab()
   try {
     await chrome.scripting.executeScript({ target: { tabId: id }, func: (start) => { globalThis.__tokiStart = start }, args: [{ mode, rule }] })
-    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['engine.js', 'fill.js', 'infer.js', 'content.js'] })
+    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['engine.js', 'fill.js', 'infer.js', 'meta.js', 'content.js'] })
     window.close()
   } catch {
     result('Formulário', '—', 'esta página não aceita extensões (páginas do navegador e da loja)', 'warn')
@@ -139,6 +140,20 @@ $('#url').addEventListener('change', async (event) => {
   await store.set('tokiUrl', value)
 })
 
+// Foco num campo de upload: anexa um arquivo de exemplo do tipo pedido pelo accept (inválido: fora do accept ou corrompido).
+async function attachFile() {
+  const { id } = await tab()
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: id, allFrames: true }, files: ['engine.js', 'fill.js'] })
+    const results = await chrome.scripting.executeScript({ target: { tabId: id, allFrames: true }, func: (valid) => globalThis.TokiFill.attachFocused(valid), args: [rule === 'Válido'] })
+    const done = results.map((item) => item.result).find((item) => item?.ok)
+    if (done) result('Arquivo', done.names.join(', '), `${rule === 'Válido' ? 'válido' : 'inválido'} · anexado em “${done.label}”`, 'ok')
+    else result('Arquivo', '—', 'não foi possível anexar: o campo de upload perdeu o foco', 'warn')
+  } catch {
+    result('Arquivo', '—', 'esta página não aceita extensões', 'warn')
+  }
+}
+
 // Diz de cara onde o valor vai entrar: o campo em foco na página ou, sem campo, só a área de transferência.
 async function probe() {
   const text = $('#target-text')
@@ -150,12 +165,20 @@ async function probe() {
       func: () => {
         let active = document.activeElement
         while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement
-        if (!globalThis.TokiFill?.editable(active)) return null
-        return String(active.getAttribute('aria-label') || active.labels?.[0]?.textContent || active.name || active.id || active.placeholder || 'campo').replace(/\s+/g, ' ').trim().slice(0, 60)
+        const upload = active instanceof HTMLInputElement && active.type === 'file' && !active.disabled
+        if (!upload && !globalThis.TokiFill?.editable(active)) return null
+        const label = String(active.getAttribute('aria-label') || active.labels?.[0]?.textContent || active.name || active.id || active.placeholder || 'campo').replace(/\s+/g, ' ').trim().slice(0, 60)
+        return { label, upload }
       },
     }).catch(() => [])
-    const label = results.map((item) => item.result).find(Boolean)
-    if (label) {
+    const found = results.map((item) => item.result).find(Boolean)
+    const label = found?.label
+    if (found?.upload) {
+      $('#target').classList.add('on')
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Anexar arquivo de exemplo' })
+      button.addEventListener('click', attachFile)
+      text.replaceChildren(document.createTextNode('Upload em '), Object.assign(document.createElement('b'), { textContent: `“${label}”` }), document.createTextNode(' · '), button)
+    } else if (label) {
       $('#target').classList.add('on')
       text.replaceChildren(document.createTextNode('Vai inserir em '), Object.assign(document.createElement('b'), { textContent: `“${label}”` }))
     } else text.textContent = 'Nenhum campo selecionado: clique num campo da página e abra o menu de novo. Sem campo, o valor só é copiado.'

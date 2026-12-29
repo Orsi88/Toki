@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:extension": "vite build --config vite.extension.config.ts"
+    "build:extension": "vite build --config vite.extension.config.ts",
+    "corpus": "node corpus/run.mjs",
+    "tabelas": "node scripts/update-tables.mjs"
   },
   "dependencies": {
     "@zxing/library": "^0.23.0",

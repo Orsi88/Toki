@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · cadastro</title></head>
+<body>
+  <form>
+    <h1>Crie sua conta</h1>
+    <label for="nome">Nome completo</label><input id="nome" name="nome" data-expect="Nome completo" data-case="Nome completo">
+    <label for="mail">E-mail</label><input id="mail" name="email" type="email" data-expect="E-mail" data-case="E-mail">
+    <label for="mail2">Confirme o e-mail</label><input id="mail2" name="email_confirmacao" type="email" data-expect="Cópia de outra coluna" data-case="Confirmar e-mail">
+    <label for="user">Nome de usuário</label><input id="user" name="username" data-expect="Usuário" data-case="Nome de usuário">
+    <label for="s1">Crie uma senha</label><input id="s1" name="nova_senha" type="password" autocomplete="new-password" minlength="8" data-expect="Senha" data-case="Nova senha">
+    <label for="s2">Repita a senha</label><input id="s2" name="nova_senha2" type="password" autocomplete="new-password" data-expect="Cópia de outra coluna" data-case="Repetir senha">
+    <label for="doc">Documento</label><input id="doc" name="documento" placeholder="000.000.000-00" maxlength="14" data-expect="CPF" data-case="Documento com placeholder de CPF">
+    <label for="nasc">Data de nascimento</label><input id="nasc" name="nascimento" type="date" data-expect="Data de nascimento" data-case="Data de nascimento">
+    <label for="cel">Celular do contato</label><input id="cel" name="contato_email_cel" data-expect="Telefone" data-case="Celular / contato_email_cel">
+    <fieldset data-expect="Lista de opções" data-case="Gênero (rádios)"><legend>Gênero</legend>
+      <label><input type="radio" name="genero" value="f"> Feminino</label>
+      <label><input type="radio" name="genero" value="m"> Masculino</label>
+      <label><input type="radio" name="genero" value="o"> Prefiro não dizer</label>
+    </fieldset>
+    <label for="ec">Estado civil</label><select id="ec" name="estado_civil" data-expect="Lista de opções" data-case="Estado civil (select)"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option></select>
+    <label><input type="checkbox" name="termos" data-expect="Booleano" data-case="Aceito os termos"> Li e aceito os termos de uso</label>
+    <label><input type="checkbox" name="news" data-expect="Booleano" data-case="Receber novidades"> Quero receber novidades por e-mail</label>
+    <button>Cadastrar</button>
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

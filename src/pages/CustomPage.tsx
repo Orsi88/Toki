@@ -1,6 +1,9 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { decodeCapture, parseCapture, type CaptureImport } from '../domain/capture.ts'
-import { COLUMN_TYPES, DATE_TYPES, customToCsv, customToJson, defaultExtra, generateCustom, productColumns, validateCustom, type ColumnExtra, type ColumnRule, type CustomColumn, type CustomRow } from '../domain/custom.ts'
+import { DATE_TYPES, NUMERIC_PRESETS, RANGED_NUMBERS, TYPE_GROUPS, customToCsv, customToJson, defaultExtra, generateCustomReport, productColumns, validateCustom, type ColumnExtra, type ColumnRule, type CustomColumn, type CustomRow } from '../domain/custom.ts'
+import { DFE_MODELS, GTIN_SIZES, IE_UFS } from '../domain/fiscal.ts'
+import { ISO_FORMATS, countriesFor } from '../domain/international.ts'
+import { FOREIGN_DOC_OPTIONS, MRZ_FORMATS } from '../domain/foreign-docs.ts'
 import { isMeasure, parseColor, unitsFor } from '../domain/values.ts'
 import { copyText, downloadNotice, downloadText, type Notice } from '../ui/browser.ts'
 import { CopyButton } from '../ui/CopyButton.tsx'
@@ -8,8 +11,17 @@ import { IconButton } from '../ui/IconButton.tsx'
 import { Switch } from '../ui/Fields.tsx'
 import { ClearButton } from '../ui/ClearButton.tsx'
 import { VaryButton } from '../ui/VaryButton.tsx'
+import { TypeCombo } from '../ui/TypeCombo.tsx'
 
 const RULES: ColumnRule[] = ['Válido', 'Inválido', 'Misto']
+
+function starterColumns(): CustomColumn[] {
+  return [
+    { id: 'c1', name: 'nome', type: 'Nome completo', rule: 'Válido' },
+    { id: 'c2', name: 'cpf', type: 'CPF', rule: 'Válido', extra: defaultExtra('CPF') },
+    { id: 'c3', name: 'email', type: 'E-mail', rule: 'Válido', extra: defaultExtra('E-mail') },
+  ]
+}
 
 function ColumnExtraFields({ column, columns, onChange }: { column: CustomColumn; columns: CustomColumn[]; onChange: (extra: ColumnExtra) => void }) {
   const extra = column.extra ?? {}
@@ -33,6 +45,106 @@ function ColumnExtraFields({ column, columns, onChange }: { column: CustomColumn
         <select aria-label="Data anterior" value={extra.after ?? ''} onChange={(event) => set({ after: event.target.value || undefined })}>
           <option value="">Sem vínculo</option>
           {others.filter((item) => DATE_TYPES.includes(item.type)).map((item) => <option key={item.id} value={item.id}>{item.name || '(sem nome)'}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'CNPJ') {
+    return (
+      <label className="field">
+        <span>Formato do CNPJ</span>
+        <select aria-label="Formato do CNPJ" value={extra.cnpjFormat ?? 'Numérico'} onChange={(event) => set({ cnpjFormat: event.target.value as ColumnExtra['cnpjFormat'] })}>
+          {['Numérico', 'Alfanumérico', 'Misto'].map((format) => <option key={format}>{format}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'Inscrição Estadual') {
+    return (
+      <label className="field">
+        <span>UF da inscrição</span>
+        <select aria-label="UF da inscrição" value={extra.ieUf ?? ''} onChange={(event) => set({ ieUf: event.target.value || undefined })}>
+          <option value="">Da pessoa da linha</option>
+          {IE_UFS.map((uf) => <option key={uf}>{uf}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'Chave de acesso') {
+    return (
+      <>
+        <label className="field">
+          <span>Documento</span>
+          <select aria-label="Documento fiscal" value={extra.dfeModel ?? 'NF-e'} onChange={(event) => set({ dfeModel: event.target.value })}>
+            {Object.entries(DFE_MODELS).map(([model, code]) => <option key={model} value={model}>{`${model} (modelo ${code})`}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>CNPJ do emitente</span>
+          <select aria-label="Formato do CNPJ" value={extra.cnpjFormat ?? 'Numérico'} onChange={(event) => set({ cnpjFormat: event.target.value as ColumnExtra['cnpjFormat'] })}>
+            {['Numérico', 'Alfanumérico', 'Misto'].map((format) => <option key={format}>{format}</option>)}
+          </select>
+        </label>
+      </>
+    )
+  }
+  if (['IBAN', 'BIC/SWIFT', 'Telefone internacional', 'Rastreio postal (UPU S10)'].includes(column.type)) {
+    return (
+      <label className="field">
+        <span>País</span>
+        <select aria-label="País" value={extra.country ?? ''} onChange={(event) => set({ country: event.target.value || undefined })}>
+          <option value="">{column.type === 'Rastreio postal (UPU S10)' ? 'Brasil (BR)' : 'Sortear'}</option>
+          {countriesFor(column.type).map(({ code, name }) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'Documento estrangeiro') {
+    return (
+      <label className="field">
+        <span>Documento</span>
+        <select aria-label="Documento" value={extra.docId ?? ''} onChange={(event) => set({ docId: event.target.value || undefined })}>
+          <option value="">Sortear</option>
+          {FOREIGN_DOC_OPTIONS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'MRZ') {
+    return (
+      <>
+        <label className="field">
+          <span>Formato</span>
+          <select aria-label="Formato do MRZ" value={extra.mrzFormat ?? MRZ_FORMATS[0]} onChange={(event) => set({ mrzFormat: event.target.value })}>
+            {MRZ_FORMATS.map((format) => <option key={format}>{format}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>País emissor</span>
+          <select aria-label="País emissor" value={extra.country ?? ''} onChange={(event) => set({ country: event.target.value || undefined })}>
+            <option value="">Sortear</option>
+            {countriesFor('País (ISO 3166)').map(({ code, name }) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
+          </select>
+        </label>
+      </>
+    )
+  }
+  if (ISO_FORMATS[column.type]) {
+    return (
+      <label className="field">
+        <span>Forma</span>
+        <select aria-label="Forma do código" value={extra.isoFormat ?? ISO_FORMATS[column.type][0]} onChange={(event) => set({ isoFormat: event.target.value })}>
+          {ISO_FORMATS[column.type].map((format) => <option key={format}>{format}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (column.type === 'GTIN') {
+    return (
+      <label className="field">
+        <span>Tamanho</span>
+        <select aria-label="Tamanho do GTIN" value={extra.gtinLen ?? 13} onChange={(event) => set({ gtinLen: Number(event.target.value) })}>
+          {GTIN_SIZES.map((size) => <option key={size} value={size}>{`GTIN-${size}`}</option>)}
         </select>
       </label>
     )
@@ -89,6 +201,21 @@ function ColumnExtraFields({ column, columns, onChange }: { column: CustomColumn
       </label>
     )
   }
+  if (column.type === 'Senha') {
+    return (
+      <>
+        <label className="field">
+          <span>Tamanho mínimo</span>
+          <input type="number" aria-label="Tamanho mínimo" value={extra.min ?? 8} onChange={(event) => set({ min: event.target.value === '' ? undefined : Number(event.target.value) })} />
+        </label>
+        <label className="field">
+          <span>Tamanho máximo (opcional)</span>
+          <input type="number" aria-label="Tamanho máximo" value={extra.maxLength ?? ''} onChange={(event) => set({ maxLength: event.target.value === '' ? undefined : Number(event.target.value) })} />
+        </label>
+        <p className="hint">Exige maiúscula, minúscula, número e símbolo. O inválido quebra uma regra por linha.</p>
+      </>
+    )
+  }
   if (column.type === 'Número inteiro') {
     return (
       <>
@@ -100,6 +227,37 @@ function ColumnExtraFields({ column, columns, onChange }: { column: CustomColumn
           <span>Máximo (opcional)</span>
           <input type="number" aria-label="Máximo" value={extra.max ?? ''} onChange={(event) => set({ max: event.target.value === '' ? undefined : Number(event.target.value) })} />
         </label>
+      </>
+    )
+  }
+  if (RANGED_NUMBERS.includes(column.type)) {
+    const presets = NUMERIC_PRESETS[column.type] ?? []
+    const number = (value: string) => (value === '' ? undefined : Number(value))
+    return (
+      <>
+        <label className="field">
+          <span>Predefinição</span>
+          <select aria-label="Predefinição" value={extra.preset ?? ''} onChange={(event) => {
+            const chosen = presets.find((preset) => preset.name === event.target.value)
+            onChange(chosen ? { ...extra, preset: chosen.name, min: chosen.min, max: chosen.max, decimals: chosen.decimals } : { ...extra, preset: undefined, min: undefined, max: undefined, decimals: undefined })
+          }}>
+            <option value="">Livre</option>
+            {presets.map((preset) => <option key={preset.name}>{preset.name}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Mínimo (opcional)</span>
+          <input type="number" aria-label="Mínimo" value={extra.min ?? ''} onChange={(event) => set({ min: number(event.target.value), preset: undefined })} />
+        </label>
+        <label className="field">
+          <span>Máximo (opcional)</span>
+          <input type="number" aria-label="Máximo" value={extra.max ?? ''} onChange={(event) => set({ max: number(event.target.value), preset: undefined })} />
+        </label>
+        <label className="field">
+          <span>Casas decimais</span>
+          <input type="number" aria-label="Casas decimais" value={extra.decimals ?? ''} placeholder="2" onChange={(event) => set({ decimals: number(event.target.value), preset: undefined })} />
+        </label>
+        <p className="hint">As predefinições são faixas plausíveis para teste, não limites legais.</p>
       </>
     )
   }
@@ -152,11 +310,7 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
     setSeenParam(captureParam)
     setIncoming(readCapture(captureParam))
   }
-  const [columns, setColumns] = useState<CustomColumn[]>([
-    { id: 'c1', name: 'nome', type: 'Nome completo', rule: 'Válido' },
-    { id: 'c2', name: 'cpf', type: 'CPF', rule: 'Válido' },
-    { id: 'c3', name: 'email', type: 'E-mail', rule: 'Válido' },
-  ])
+  const [columns, setColumns] = useState<CustomColumn[]>(starterColumns)
   const [count, setCount] = useState(10)
   const [consistent, setConsistent] = useState(true)
   const [reference, setReference] = useState(todayInput)
@@ -165,9 +319,9 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
   // A prévia acompanha cada mudança, como nos geradores; os dadinhos só trocam a seed.
   const inputs = useMemo(() => ({ columns, count, reference, consistent, seed }), [columns, count, reference, consistent, seed])
   const settled = useDeferredValue(inputs)
-  const records = useMemo<CustomRow[] | null>(() => {
+  const report = useMemo(() => {
     if (validateCustom(settled.columns, settled.count)) return null
-    return generateCustom({
+    return generateCustomReport({
       columns: settled.columns,
       count: settled.count,
       seed: settled.seed,
@@ -175,17 +329,15 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
       consistent: settled.consistent,
     })
   }, [settled])
+  const records: CustomRow[] | null = report?.records ?? null
+  const repeated = report ? Object.entries(report.duplicates) : []
 
   function roll() {
     setSeed(Math.floor(Math.random() * 1_000_000_000))
   }
 
   function reset() {
-    setColumns([
-      { id: 'c1', name: 'nome', type: 'Nome completo', rule: 'Válido' },
-      { id: 'c2', name: 'cpf', type: 'CPF', rule: 'Válido' },
-      { id: 'c3', name: 'email', type: 'E-mail', rule: 'Válido' },
-    ])
+    setColumns(starterColumns())
     setCount(10)
     setConsistent(true)
     setReference(todayInput())
@@ -349,12 +501,10 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
                   <span>Nome</span>
                   <input value={column.name} aria-label="Nome da coluna" onChange={(event) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, name: event.target.value } : item))} />
                 </label>
-                <label className="field">
+                <div className="field">
                   <span>Tipo</span>
-                  <select value={column.type} aria-label="Tipo" onChange={(event) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, type: event.target.value, extra: defaultExtra(event.target.value) } : item))}>
-                    {COLUMN_TYPES.map((type) => <option key={type}>{type}</option>)}
-                  </select>
-                </label>
+                  <TypeCombo value={column.type} groups={TYPE_GROUPS} label="Tipo" onChange={(type) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, type, extra: defaultExtra(type) } : item))} />
+                </div>
                 <label className="field">
                   <span>Regra</span>
                   <select value={column.rule} aria-label="Regra" onChange={(event) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, rule: event.target.value as ColumnRule } : item))}>
@@ -362,6 +512,11 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
                   </select>
                 </label>
                 <ColumnExtraFields column={column} columns={columns} onChange={(extra) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, extra } : item))} />
+                {column.type !== 'Cópia de outra coluna' ? (
+                  <label className="field">
+                    <Switch checked={Boolean(column.extra?.unique)} label="Sem repetição" onChange={(unique) => setColumns((list) => list.map((item) => item.id === column.id ? { ...item, extra: { ...item.extra, unique } } : item))} />
+                  </label>
+                ) : null}
               </div>
             </article>
           ))}
@@ -391,6 +546,9 @@ export function CustomPage({ query, onToast }: { query?: URLSearchParams; onToas
         </div>
         <p className="muted">Misto sorteia cerca de metade das células como inválidas. Com consistência, nome, endereço, CPF e, quando os dois existem, idade e nascimento saem da mesma pessoa. Cópias repetem a coluna escolhida e datas com vínculo saem depois da data de origem; se a origem sair inválida, a dependente segue a própria regra.</p>
         {error ? <p className="banner bad">{error}</p> : null}
+        {!error && repeated.length ? (
+          <p className="banner">Sem valores distintos suficientes: {repeated.map(([name, total]) => `"${name}" repetiu ${total} ${total === 1 ? 'vez' : 'vezes'}`).join('; ')}. Diminua a quantidade ou desligue "Sem repetição" nessa coluna.</p>
+        ) : null}
       </section>
     </div>
   )

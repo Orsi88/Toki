@@ -3,6 +3,7 @@ import { FAM, FILE_DEF, INERT, REAL, fileInfo, fileName, fmtBytes, rng } from '.
 import { buildDocument } from './documents.ts'
 import { sha256 } from './export.ts'
 import { mediaRequestError, realMedia, type MediaRequest } from './media.ts'
+import { padToSize } from './padding.ts'
 
 // Tudo é montado na memória do navegador, e o JSZip não escreve ZIP64.
 export const FILE_BYTE_LIMIT = 1024 ** 3
@@ -18,6 +19,8 @@ export type FileRequest = MediaRequest & {
   vazio: boolean
   tam: number
   unid: string
+  /** Estrutura real, Truncado e Extensão divergente: cresce até tam/unid sem deixar de abrir (Simulado e Corrompido sempre usam o tamanho). */
+  tamFixo?: boolean
   conteudo: string
   real: string
   qtd: number
@@ -207,7 +210,7 @@ export function validateFileRequest(request: FileRequest) {
   }
   const total = request.sel.length * request.qtd
   if (total > FILE_COUNT_LIMIT) return `O lote tem ${total} arquivos. O teto é ${FILE_COUNT_LIMIT}.`
-  if (!request.vazio && (request.conteudo === 'Simulado' || request.conteudo === 'Corrompido')) {
+  if (!request.vazio && (request.conteudo === 'Simulado' || request.conteudo === 'Corrompido' || request.tamFixo)) {
     try {
       const bytes = targetBytes(request)
       if (bytes * total > FILE_TOTAL_LIMIT) {
@@ -258,22 +261,27 @@ export async function generateFiles(request: FileRequest, seed: number, onProgre
         if (size < head.length) throw new Error(`O tamanho pedido é menor que o cabeçalho de .${extension.toLowerCase()}.`)
         const body = randomBytes(size - head.length, seed + 1000 + artifacts.length)
         bytes = concat([head, body])
-      } else if (request.conteudo === 'Extensão divergente') {
-        const produced = await realBytes(request.real, seed, request.nome || 'arquivo', request)
-        if (!produced) throw new Error(`Não há gerador real para o conteúdo ${request.real}.`)
-        bytes = produced
-      } else if ((INERT as Set<string>).has(extension)) {
-        bytes = inertText(extension)
-      } else if ((REAL as Set<string>).has(extension) || request.conteudo === 'Truncado' || request.conteudo === 'Estrutura real') {
-        const produced = await realBytes(extension, seed + index, request.nome || 'arquivo', request)
-        if (!produced) {
-          bytes = concat([magic(extension), textBytes(`\nSimulado: não há gerador estrutural para .${extension.toLowerCase()}.\n`)])
-        } else if (request.conteudo === 'Truncado') {
-          const cut = Math.max(1, Math.floor(produced.length * 0.6))
-          bytes = produced.slice(0, cut)
-        } else bytes = produced
       } else {
-        bytes = textBytes(`Simulado .${extension.toLowerCase()}\n`)
+        // Tamanho definido: o arquivo real cresce pelo caminho do próprio formato. No truncado, cresce além do pedido
+        // e é cortado no tamanho exato, então o fim (o índice, o trailer) some de verdade.
+        const target = request.tamFixo ? targetBytes(request) : 0
+        const sized = (produced: Uint8Array, ext: string) => (target ? padToSize(produced, ext, target) : produced)
+        if (request.conteudo === 'Extensão divergente') {
+          const produced = await realBytes(request.real, seed, request.nome || 'arquivo', request)
+          if (!produced) throw new Error(`Não há gerador real para o conteúdo ${request.real}.`)
+          bytes = sized(produced, request.real)
+        } else if ((INERT as Set<string>).has(extension)) {
+          bytes = sized(inertText(extension), 'TXT')
+        } else if ((REAL as Set<string>).has(extension) || request.conteudo === 'Truncado' || request.conteudo === 'Estrutura real') {
+          const produced = await realBytes(extension, seed + index, request.nome || 'arquivo', request)
+          if (!produced) {
+            bytes = sized(concat([magic(extension), textBytes(`\nSimulado: não há gerador estrutural para .${extension.toLowerCase()}.\n`)]), 'BIN')
+          } else if (request.conteudo === 'Truncado') {
+            bytes = target ? padToSize(produced, extension, target + Math.max(64, Math.floor(produced.length * 0.4))).slice(0, Math.max(1, target)) : produced.slice(0, Math.max(1, Math.floor(produced.length * 0.6)))
+          } else bytes = sized(produced, extension)
+        } else {
+          bytes = sized(textBytes(`Simulado .${extension.toLowerCase()}\n`), 'TXT')
+        }
       }
       running += bytes.length
       if (running > FILE_TOTAL_LIMIT) {
@@ -288,7 +296,7 @@ export async function generateFiles(request: FileRequest, seed: number, onProgre
         checksum: await sha256(bytes),
         tag: info.tag,
         tone: info.tone,
-        description: request.vazio ? info.desc : `${info.desc} · ${bytes.length} bytes`,
+        description: request.vazio ? info.desc : `${info.desc} · ${bytes.length} bytes${request.tamFixo && bytes.length !== targetBytes(request) ? ` (pedido: ${fmtBytes(targetBytes(request))}; ${bytes.length > targetBytes(request) ? 'este formato não fica menor que isso' : 'o formato só permite chegar perto'})` : ''}`,
       })
     }
   }

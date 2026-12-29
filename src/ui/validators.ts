@@ -11,6 +11,11 @@ import { validatePeople } from '../domain/inspect/people.ts'
 import { validateStructured } from '../domain/inspect/structured.ts'
 import { validateEdges, validateText } from '../domain/inspect/text.ts'
 import type { Outcome } from '../domain/inspect/verdict.ts'
+import { CUSTOM_ALGORITHMS } from '../domain/check-digits.ts'
+import { IE_UFS } from '../domain/fiscal.ts'
+import { OFFICIAL_TYPES, TABLE_VERSIONS, officialCell } from '../domain/official.ts'
+import { INTL_TABLES, INTL_TYPES, intlCell } from '../domain/international.ts'
+import { FOREIGN_DOC_OPTIONS, foreignDoc, mrz } from '../domain/foreign-docs.ts'
 import { ENG, FILE_DEF, cpfD, fmtCpf, rng, setReferenceDate } from '../domain/mfEngine.ts'
 import type { EngineField } from './Fields.tsx'
 import type { TypeOption } from './TypePicker.tsx'
@@ -33,6 +38,22 @@ export type ValidatorSpec = {
   examples: (config: Config, day: Date) => Promise<{ text?: string; files?: InFile[] }>
   run: (input: ValidatorInput, config: Config, day: Date) => Promise<Outcome>
   keywords: string
+}
+
+// Um número que confere e o mesmo com o dígito trocado, no algoritmo escolhido.
+function digitExamples(algorithm: string) {
+  const spec = CUSTOM_ALGORITHMS[algorithm] ?? CUSTOM_ALGORITHMS.Luhn
+  const base = spec.alnum ? '5493001KJTIIGC8Y1R' : '78912345678'
+  const right = spec.digit(base)
+  const wrong = spec.size === 2 ? String((Number(right) + 1) % 100).padStart(2, '0') : String((Number(right) + 1) % 10)
+  return [`${base}${right}`, `${base}${wrong}`].join('\n')
+}
+
+// Descobrir: um válido de cada padrão; um padrão escolhido: três válidos e dois inválidos.
+function intlExamples(standard: string) {
+  const r = random()
+  if (standard === 'Descobrir' || !standard) return INTL_TYPES.map((type, i) => intlCell(type, false, r, i)).join('\n')
+  return [false, false, false, true, true].map((invalid, i) => intlCell(standard, invalid, r, i)).join('\n')
 }
 
 const random = () => rng(Math.floor(Math.random() * 1_000_000_000))
@@ -115,22 +136,53 @@ export const VALIDATORS: Record<string, ValidatorSpec> = {
       { value: 'CEP', label: 'CEP', desc: 'Formato e faixa da região.', icon: 'cep' },
       { value: 'Nascimento', label: 'Nascimento', desc: 'Data existe e idade.', icon: 'nascimento' },
       { value: 'Nome', label: 'Nome', desc: 'Partes, caracteres e caixa.', icon: 'nome' },
+      { value: 'RG', label: 'RG', desc: 'Formato e dígito pela regra de SP.', icon: 'cpf' },
+      { value: 'CNH', label: 'CNH', desc: '11 dígitos e verificadores.', icon: 'cpf' },
+      { value: 'Senha', label: 'Senha', desc: 'Tamanho, maiúscula, número e símbolo.', icon: 'credencial' },
+      { value: 'PIS', label: 'PIS/PASEP/NIS', desc: '11 dígitos e verificador.', icon: 'cpf' },
+      { value: 'Título de eleitor', label: 'Título de eleitor', desc: 'UF e verificadores.', icon: 'cpf' },
+      { value: 'CNS', label: 'Cartão SUS', desc: 'Definitivo ou provisório e soma.', icon: 'cpf' },
+      { value: 'RENAVAM', label: 'RENAVAM', desc: '11 dígitos e verificador.', icon: 'cpf' },
+      { value: 'Placa', label: 'Placa', desc: 'Mercosul ou antiga.', icon: 'cpf' },
+      { value: 'Passaporte', label: 'Passaporte', desc: 'Formato brasileiro.', icon: 'cpf' },
+      { value: 'Inscrição Estadual', label: 'Inscrição Estadual', desc: 'Regra do Sintegra para as 27 UFs.', icon: 'cnpj' },
+      { value: 'Chave de acesso', label: 'Chave de acesso', desc: 'NF-e, NFC-e, CT-e e MDF-e.', icon: 'cnpj' },
+      { value: 'Código oficial', label: 'Código oficial', desc: 'Banco, município, CNAE, NCM, CFOP, CST.', icon: 'cnpj' },
+      { value: 'Documento estrangeiro', label: 'Documento estrangeiro', desc: '28 documentos de 18 países.', icon: 'cpf' },
+      { value: 'MRZ', label: 'MRZ', desc: 'Passaporte e identidade (ICAO 9303).', icon: 'cpf' },
     ] },
-    fields: [],
-    defaults: { tipo: 'Detectar' },
+    fields: [
+      { k: 'uf', label: 'UF da inscrição', type: 'sel', opts: ['Descobrir', ...IE_UFS], show: (config) => config.tipo === 'Inscrição Estadual', help: 'Descobrir testa a regra de todas as UFs.' },
+      { k: 'documento', label: 'Documento', type: 'sel', opts: ['Descobrir', ...FOREIGN_DOC_OPTIONS.map((doc) => doc.label)], show: (config) => config.tipo === 'Documento estrangeiro', help: 'Descobrir mostra em quais documentos o número passa. As regras vêm do python-stdnum 2.2, do HMRC (NINO) e da SSA (SSN).' },
+      { k: 'tabela', label: 'Tabela', type: 'sel', opts: OFFICIAL_TYPES, show: (config) => config.tipo === 'Código oficial', help: () => `Versões: bancos e municípios de ${TABLE_VERSIONS.bancos}; NCM pela ${TABLE_VERSIONS.ncm}; CFOP do ${TABLE_VERSIONS.cfop}.` },
+    ],
+    defaults: { tipo: 'Detectar', uf: 'Descobrir', tabela: 'Banco (COMPE)', documento: 'Descobrir' },
     usesDate: 'Data de referência',
     input: 'text',
     heading: () => 'Cole os valores',
     hint: () => 'Um por linha. Pode misturar tipos com Detectar.',
     placeholder: () => '529.982.247-25\nana@exemplo.com.br\n(11) 98765-4321',
-    examples: async () => {
+    examples: async (config) => {
       const r = random()
+      const holder = { first: 'Ana Beatriz', last: 'Souza', birth: new Date(1990, 4, 17), fem: true }
+      const docId = FOREIGN_DOC_OPTIONS.find((doc) => doc.label === config.documento)?.id
+      if (config.tipo === 'Documento estrangeiro') return { text: [false, false, false, true, true].map((invalid, i) => foreignDoc(r, docId, holder, invalid, i)).join('\n') }
+      if (config.tipo === 'MRZ') return { text: [['TD3 (passaporte)', false], ['TD1 (identidade)', false], ['TD3 (passaporte)', true]].map(([format, invalid], i) => mrz(r, holder, String(format), 'BR', new Date(), Boolean(invalid), i)).join('\n\n') }
+      if (config.tipo === 'Código oficial') {
+        const place = { uf: 'SP', city: 'São Paulo' }
+        return { text: [true, true, true, false, false].map((valid) => officialCell(text(config.tabela), !valid, r, place)).join('\n') }
+      }
       const cpf = cpfD(r, 'SP').join('')
       const wrong = cpf.slice(0, 10) + ((Number(cpf[10]) + 1) % 10)
       return { text: [fmtCpf(cpf, true), wrong, '11.222.333/0001-81', '12.ABC.345/01DE-35', 'ana.silva@exemplo.com.br', 'ana.silva@@exemplo', '(11) 98765-4321', '(20) 8765-4321', '01310-100', '00000-000', '29/02/2023', '15/08/1990', 'Ana Beatriz Silva', 'J0ão 123'].join('\n') }
     },
-    run: async (input, config, day) => validatePeople(input.text, text(config.tipo), day),
-    keywords: 'cpf cnpj email e-mail telefone cep nome nascimento documento',
+    run: async (input, config, day) => {
+      // As descrições do NCM (2 MB) só carregam quando alguém confere NCM.
+      const ncmNames = config.tipo === 'Código oficial' && config.tabela === 'NCM' ? (await import('../data/ncm-descricoes.json')).default.itens as Record<string, string> : undefined
+      const docId = FOREIGN_DOC_OPTIONS.find((doc) => doc.label === config.documento)?.id ?? ''
+      return validatePeople(input.text, text(config.tipo), day, config.uf === 'Descobrir' ? '' : text(config.uf), text(config.tabela), ncmNames, docId)
+    },
+    keywords: 'cpf cnpj email e-mail telefone cep nome nascimento documento rg cnh senha pis pasep nis título eleitor cns sus renavam placa passaporte inscrição estadual ie sintegra chave de acesso nf-e nfc-e ct-e mdf-e nota fiscal banco compe ispb município ibge cnae ncm cfop cst csosn documento estrangeiro dni cuit cuil ssn itin nif nir steuer my number rut cédula ruc nit curp rfc nie codice fiscale nino sin pesel pan aadhaar mrz passaporte icao 9303',
   },
   numeros: {
     intro: 'Lê o número no formato brasileiro ou internacional e confere intervalo, casas decimais, inteiro, estouro de 32 bits e precisão. Cores em HEX e RGB também.',
@@ -156,6 +208,7 @@ export const VALIDATORS: Record<string, ValidatorSpec> = {
       { value: 'Cartão', label: 'Cartão', desc: 'Luhn, bandeira, validade e CVV.', icon: 'cartao' },
       { value: 'PIX', label: 'PIX', desc: 'Chave ou copia e cola com CRC16.', icon: 'pix' },
       { value: 'Boleto', label: 'Boleto', desc: 'Linha digitável e código de barras.', icon: 'boleto' },
+      { value: 'Identificador PIX', label: 'EndToEndId e txid', desc: 'Formato, ISPB e data do PIX.', icon: 'pix' },
     ] },
     fields: [],
     defaults: { tipo: 'Detectar' },
@@ -173,7 +226,7 @@ export const VALIDATORS: Record<string, ValidatorSpec> = {
       return { text: [...cards, '4111 1111 1111 1112', '5555 5555 5555 4444 13/24 123', ...pix, broken, '+5511987654321', '11987654321', ...boletos, boletos[0] ? boletos[0].replace(/\d(?=\D*$)/, (digit) => String((Number(digit) + 1) % 10)) : ''].filter(Boolean).join('\n') }
     },
     run: async (input, config, day) => validateFinance(input.text, text(config.tipo), day),
-    keywords: 'cartão cartao luhn pix copia e cola crc boleto linha digitável código de barras',
+    keywords: 'cartão cartao luhn pix copia e cola crc boleto linha digitável código de barras endtoendid e2e txid',
   },
   estruturados: {
     intro: 'Confere a sintaxe e aponta linha e coluna do erro: JSON, XML, CSV, YAML e SQL. Lê o conteúdo de QR Codes e confere o dígito de códigos de barras.',
@@ -185,17 +238,28 @@ export const VALIDATORS: Record<string, ValidatorSpec> = {
       { value: 'YAML', label: 'YAML', desc: 'Indentação e chaves.', icon: 'yaml' },
       { value: 'SQL', label: 'SQL', desc: 'Aspas, parênteses e INSERT.', icon: 'sql' },
       { value: 'Código de barras', label: 'Código de barras', desc: 'EAN, UPC e Code 128.', icon: 'boleto' },
+      { value: 'URL', label: 'URL', desc: 'Esquema, host e espaços.', icon: 'outros' },
+      { value: 'Domínio', label: 'Domínio', desc: 'Partes, hífens e terminação.', icon: 'outros' },
+      { value: 'IP', label: 'IP', desc: 'IPv4 ou IPv6 e a faixa.', icon: 'outros' },
+      { value: 'MAC', label: 'Endereço MAC', desc: '6 pares hexadecimais.', icon: 'outros' },
+      { value: 'ISBN', label: 'ISBN', desc: 'ISBN-10 ou 13 e verificador.', icon: 'boleto' },
+      { value: 'GS1', label: 'GTIN, SSCC e GLN', desc: 'GS1 de 8 a 18 posições.', icon: 'boleto' },
+      { value: 'Dígito', label: 'Dígito personalizado', desc: 'Escolha o algoritmo e confira.', icon: 'boleto' },
+      { value: 'Internacional', label: 'Internacional', desc: 'IBAN, BIC, LEI, ISIN, VIN, códigos ISO.', icon: 'outros' },
     ] },
-    fields: [],
-    defaults: { formato: 'Detectar' },
+    fields: [
+      { k: 'padrao', label: 'Padrão', type: 'sel', opts: ['Descobrir', ...INTL_TYPES], show: (config) => config.formato === 'Internacional', help: () => `Tabelas: IBAN pelo ${INTL_TABLES.iban}; países pela ${INTL_TABLES.paises}; moedas pela ${INTL_TABLES.moedas}; telefones pelo ${INTL_TABLES.telefones}. Idioma e fuso vêm do navegador.` },
+      { k: 'algoritmo', label: 'Algoritmo', type: 'sel', opts: Object.keys(CUSTOM_ALGORITHMS), show: (config) => config.formato === 'Dígito', help: 'O dígito é o último caractere do número (os dois últimos no módulo 97).' },
+    ],
+    defaults: { formato: 'Detectar', algoritmo: 'Luhn', padrao: 'Descobrir' },
     input: 'text',
     qrImages: true,
     accept: '.json,.xml,.csv,.yaml,.yml,.sql,.txt',
     heading: () => 'Cole o conteúdo',
     hint: () => 'Também dá para enviar o arquivo ou a imagem de um QR Code.',
-    examples: async () => ({ text: '{\n  "id": 1,\n  "nome": "Ana",\n  "email": "ana@exemplo.com.br",\n  "ativo": true,\n}' }),
-    run: async (input, config) => validateStructured(input.text, text(config.formato)),
-    keywords: 'json xml csv yaml sql sintaxe qr code código de barras ean',
+    examples: async (config) => config.formato === 'Internacional' ? { text: intlExamples(text(config.padrao)) } : config.formato === 'Dígito' ? { text: digitExamples(text(config.algoritmo)) } : ({ text: '{\n  "id": 1,\n  "nome": "Ana",\n  "email": "ana@exemplo.com.br",\n  "ativo": true,\n}' }),
+    run: async (input, config) => validateStructured(input.text, text(config.formato), text(config.algoritmo), text(config.padrao) || 'Descobrir'),
+    keywords: 'json xml csv yaml sql sintaxe qr code código de barras ean url domínio ip ipv4 ipv6 mac isbn dígito verificador luhn módulo 11 mod 97 gtin sscc gln gs1 iban bic swift lei isin cusip sedol vin chassi contêiner container iso 6346 aba routing clabe upu rastreio país iso 3166 moeda iso 4217 idioma iso 639 fuso horário e.164 telefone internacional',
   },
   datas: {
     intro: 'Diz se a data existe (29/02, 31/04), o formato, o dia da semana, o fuso do ISO 8601, o instante de um timestamp e se cai no intervalo.',

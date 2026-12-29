@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Verdict } from '../domain/inspect/verdict.ts'
+import { LiveScan } from '../ui/LiveScan.tsx'
 import { readCode, relayAvailable, sendScan } from '../ui/scan.ts'
 import { VALIDATORS } from '../ui/validators.ts'
 
@@ -13,6 +14,7 @@ export function ScanPage({ query }: { query: URLSearchParams }) {
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [miss, setMiss] = useState('')
+  const [live, setLive] = useState(false)
   const camera = useRef<HTMLInputElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
 
@@ -55,10 +57,12 @@ export function ScanPage({ query }: { query: URLSearchParams }) {
         <h1>Leitor</h1>
         <p className={relayAvailable ? 'scan-status on' : 'scan-status'}>{relayAvailable ? 'Conectado: o que você ler aparece no computador.' : 'Sem conexão com o computador. O leitor só funciona com o npm run dev.'}</p>
       </header>
-      <button type="button" className="primary scan-shoot" disabled={busy} onClick={() => camera.current?.click()}>{busy ? 'Lendo...' : 'Tirar foto do código'}</button>
+      <button type="button" className="primary scan-shoot" disabled={busy} onClick={() => setLive(true)}>Câmera ao vivo</button>
+      <button type="button" className="ghost" disabled={busy} onClick={() => camera.current?.click()}>{busy ? 'Lendo...' : 'Tirar foto do código'}</button>
       <button type="button" className="ghost" disabled={busy} onClick={() => gallery.current?.click()}>Escolher da galeria</button>
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(event) => photo(event.target.files)} />
       <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={(event) => photo(event.target.files)} />
+      {live ? <LiveScan onClose={() => setLive(false)} onCode={(value, format) => { deliver(value, format) }} /> : null}
       {miss ? <p className="banner">{miss}</p> : null}
       <form className="scan-type" onSubmit={(event) => { event.preventDefault(); if (typed.trim()) { deliver(typed.trim(), 'Digitado'); setTyped('') } }}>
         <input inputMode="text" placeholder="Ou digite a linha digitável / o código" value={typed} onChange={(event) => setTyped(event.target.value)} />

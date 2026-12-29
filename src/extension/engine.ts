@@ -71,12 +71,36 @@ export function pickSample(accept: string, valid: boolean) {
   return wanted.length && outside ? { ext: outside, corrupt: false } : { ext: 'PDF', corrupt: true }
 }
 
-/** Gera um arquivo de exemplo pequeno (estrutura real quando o Toki sabe montar o formato). */
-export async function sampleFile(accept: string, valid = true) {
-  const { ext, corrupt } = pickSample(accept, valid)
+/** Variações de arquivo que a revisão da extensão oferece em cada campo de upload. */
+export const FILE_VARIANTS = [
+  'Automático', 'Válido', 'Grande (6 MB)', 'Grande (11 MB)', 'Vazio (0 B)', 'Tipo trocado', 'Fora do accept', 'Corrompido',
+  'Nome com acentos', 'Nome com espaços', 'Nome com 255 caracteres', 'Dupla extensão', 'Imagem vertical', 'Imagem quadrada',
+] as const
+export type FileVariant = (typeof FILE_VARIANTS)[number]
+
+// Formatos que continuam abrindo com bytes a mais no fim; ZIP (DOCX, XLSX…) quebra, porque o índice fica no fim.
+
+/**
+ * Gera um arquivo de exemplo para um campo de upload.
+ * Automático: válido = o primeiro tipo aceito; inválido = um tipo fora do accept, ou PDF corrompido.
+ * As outras variações testam uma regra do site de cada vez (tamanho, vazio, tipo real, nome, proporção).
+ */
+export async function sampleFile(accept: string, valid = true, variant: FileVariant = 'Automático') {
+  const auto = variant === 'Automático' ? pickSample(accept, valid) : null
+  const wanted = acceptedExtensions(accept)
+  const first = wanted[0] ?? 'PDF'
+  const outside = ['TXT', 'PDF', 'PNG'].find((ext) => !wanted.includes(ext)) ?? 'TXT'
+  const ext = auto ? auto.ext : variant === 'Fora do accept' ? outside : first
+  const corrupt = auto ? auto.corrupt : variant === 'Corrompido'
+  const big = variant === 'Grande (6 MB)' ? 6 : variant === 'Grande (11 MB)' ? 11 : 0
+  const names: Partial<Record<FileVariant, string>> = { 'Nome com acentos': 'Acentos', 'Nome com espaços': 'Com espaços', 'Nome com 255 caracteres': '255 caracteres', 'Dupla extensão': 'Dupla extensão' }
   const request = {
-    ...FILE_DEF, sel: [ext], qtd: 1, tam: 20, unid: 'KB', nome: 'arquivo_teste',
-    conteudo: corrupt ? 'Corrompido' : (REAL as Set<string>).has(ext) ? 'Estrutura real' : 'Simulado',
+    ...FILE_DEF, sel: [ext], qtd: 1, tam: big || 20, unid: big ? 'MB' : 'KB', tamFixo: big > 0, nome: 'arquivo_teste',
+    nomeVar: names[variant] ?? 'Simples', vazio: variant === 'Vazio (0 B)',
+    imgProp: variant === 'Imagem vertical' ? 'Vertical' : variant === 'Imagem quadrada' ? 'Quadrada' : FILE_DEF.imgProp,
+    // Tipo trocado: conteúdo de outro formato com a extensão pedida (um .png que é PDF).
+    ...(variant === 'Tipo trocado' ? { real: first === 'PDF' ? 'PNG' : 'PDF' } : {}),
+    conteudo: variant === 'Tipo trocado' ? 'Extensão divergente' : corrupt ? 'Corrompido' : (REAL as Set<string>).has(ext) ? 'Estrutura real' : 'Simulado',
   } as unknown as FileRequest
   const [file] = await generateFiles(request, seed())
   return { name: file.filename, bytes: file.bytes, type: MIME[ext] ?? 'application/octet-stream', ext, corrupt }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · ocultos</title></head>
+<body>
+  <form>
+    <h1>Fale conosco</h1>
+    <label for="n">Nome</label><input id="n" name="nome" data-expect="Nome completo" data-case="Nome">
+    <label for="e">E-mail</label><input id="e" name="email" type="email" data-expect="E-mail" data-case="E-mail">
+    <label for="m">Mensagem</label><textarea id="m" name="mensagem" data-expect="Descrição" data-case="Mensagem"></textarea>
+    <input type="hidden" name="csrf_token" value="x" data-expect="ignorar" data-case="hidden csrf">
+    <div style="display:none"><label>Website<input name="website" data-expect="ignorar" data-case="honeypot display:none"></label></div>
+    <input name="email_confirm" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" data-expect="ignorar" data-case="honeypot fora da tela">
+    <input name="fax" style="opacity:0;height:0;width:0;border:0;padding:0" tabindex="-1" data-expect="ignorar" data-case="honeypot opacity 0">
+    <div aria-hidden="true" style="position:absolute;clip:rect(0 0 0 0);overflow:hidden;width:1px;height:1px"><input name="sobrenome_hp" tabindex="-1" data-expect="ignorar" data-case="honeypot clip 1px"></div>
+    <input name="desab" disabled value="fixo" data-expect="ignorar" data-case="desabilitado">
+    <button>Enviar</button>
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

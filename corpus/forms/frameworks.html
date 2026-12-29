@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · frameworks</title></head>
+<body>
+  <form>
+    <h1>Componentes de frameworks</h1>
+    <div><input formcontrolname="cpf" placeholder="Informe" data-expect="CPF" data-case="Angular formcontrolname=cpf"></div>
+    <div><span id="lbl-r1">Telefone para contato</span><input id=":r1:" name=":r1:" aria-labelledby="lbl-r1" data-expect="Telefone" data-case="React id gerado + aria-labelledby"></div>
+    <div class="mui"><input id="mui-3" data-expect="E-mail" data-case="MUI: rótulo depois do campo"><label>E-mail</label></div>
+    <div><input data-testid="input-telefone" data-expect="Telefone" data-case="data-testid=input-telefone"></div>
+    <div><label for="doc">Documento</label><input id="doc" name="doc" maxlength="11" inputmode="numeric" aria-describedby="doc-ajuda" data-expect="CPF" data-case="Documento maxlength=11 + ajuda"><small id="doc-ajuda">CPF, somente números</small></div>
+    <div><input name="contato" placeholder="(00) 00000-0000" data-expect="Telefone" data-case="placeholder de telefone"></div>
+    <div><input name="campo7" placeholder="000.000.000-00" data-expect="CPF" data-case="placeholder de CPF sem rótulo"></div>
+    <div><input name="campo8" placeholder="00.000.000/0000-00" data-expect="CNPJ" data-case="placeholder de CNPJ sem rótulo"></div>
+    <div><input name="campo9" placeholder="nome@empresa.com" data-expect="E-mail" data-case="placeholder de e-mail"></div>
+    <div><span>Observações</span><div role="textbox" contenteditable="true" data-expect="Descrição" data-case="contenteditable Observações"></div></div>
+    <div><label id="lc">Cidade</label><input role="combobox" aria-labelledby="lc" name="cidade_autocomplete" data-expect="Cidade" data-case="combobox Cidade"></div>
+    <div><input name="campo12" title="Data de vencimento" data-expect="Data" data-case="só title"></div>
+    <div><input name="campo13" pattern="\d{5}-?\d{3}" data-expect="CEP" data-case="só pattern de CEP"></div>
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

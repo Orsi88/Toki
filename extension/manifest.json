@@ -9,7 +9,12 @@
     "storage"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": [
+      "infer.js",
+      "fill.js",
+      "background.js"
+    ]
   },
   "action": {
     "default_popup": "popup.html",
@@ -26,5 +31,19 @@
   },
   "icons": {
     "128": "icon.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "toki@toki.observer",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
   }
 }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · login</title></head>
+<body>
+  <h1>Variações de tela de login</h1>
+
+  <form id="classico">
+    <h2>Login clássico</h2>
+    <label for="u1">Usuário</label><input id="u1" name="usuario" data-expect="Usuário" data-case="Usuário / usuario">
+    <label for="p1">Senha</label><input id="p1" name="senha" type="password" data-expect="Senha" data-case="Senha type=password">
+    <label><input type="checkbox" name="lembrar" data-expect="Booleano" data-case="Lembrar de mim"> Lembrar de mim</label>
+    <button>Entrar</button> <a href="#">Esqueci minha senha</a>
+  </form>
+
+  <form id="login-texto">
+    <h2>Login com rótulo "Login"</h2>
+    <label for="u2">Login</label><input id="u2" name="login" data-expect="Usuário" data-case="Login / login">
+    <label for="p2">Senha</label><input id="p2" name="pwd" type="text" data-expect="Senha" data-case="Senha type=text (mostrar senha)">
+    <button type="button">👁</button>
+  </form>
+
+  <form id="autocomplete">
+    <input name="f1" autocomplete="username" placeholder="Digite aqui" data-expect="Usuário" data-case="autocomplete=username sem rótulo">
+    <input name="f2" type="password" autocomplete="current-password" data-expect="Senha" data-case="autocomplete=current-password">
+  </form>
+
+  <form id="composto">
+    <label for="u4">E-mail ou CPF</label><input id="u4" name="identificador" data-expect="E-mail ou CPF" data-case="E-mail ou CPF">
+    <label for="p4">Senha</label><input id="p4" name="password" type="password" data-expect="Senha" data-case="Senha (password)">
+  </form>
+
+  <form id="matricula">
+    <label for="u5">Matrícula</label><input id="u5" name="matricula" inputmode="numeric" data-expect="Usuário" data-case="Matrícula">
+    <label for="p5">Senha de acesso</label><input id="p5" name="acesso" type="password" data-expect="Senha" data-case="Senha de acesso">
+  </form>
+
+  <form id="nome-usuario">
+    <label for="u6">Nome de usuário</label><input id="u6" name="username" data-expect="Usuário" data-case="Nome de usuário / username">
+    <label for="p6">Password</label><input id="p6" name="pass" type="password" data-expect="Senha" data-case="Password">
+  </form>
+
+  <form id="cpf-login">
+    <label for="u7">CPF</label><input id="u7" name="cpf" placeholder="000.000.000-00" data-expect="CPF" data-case="CPF como login">
+    <input id="p7" name="senha2" type="password" placeholder="Senha" data-expect="Senha" data-case="Senha só no placeholder">
+  </form>
+
+  <form id="sem-rotulo">
+    <input name="user" placeholder="Usuário" data-expect="Usuário" data-case="placeholder Usuário, name=user">
+    <input name="txtSenha" placeholder="••••••" type="password" data-expect="Senha" data-case="name=txtSenha">
+  </form>
+
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Corpus · endereco</title></head>
+<body>
+  <form>
+    <h2>Endereço de cobrança</h2>
+    <label for="cep">CEP</label><input id="cep" name="endereco_cep" placeholder="00000-000" data-expect="CEP" data-case="CEP">
+    <label for="rua">Rua</label><input id="rua" name="endereco_logradouro" data-expect="Endereço" data-case="Rua / endereco_logradouro">
+    <label for="num">Número</label><input id="num" name="endereco_numero" data-expect="Número do endereço" data-case="Número / endereco_numero">
+    <label for="comp">Complemento</label><input id="comp" name="endereco_complemento" data-expect="Complemento" data-case="Complemento / endereco_complemento">
+    <label for="bai">Bairro</label><input id="bai" name="endereco_bairro" data-expect="Bairro" data-case="Bairro / endereco_bairro">
+    <label for="cid">Cidade</label><input id="cid" name="endereco_cidade" data-expect="Cidade" data-case="Cidade / endereco_cidade">
+    <label for="uf">Estado</label><input id="uf" name="billing_address_state" maxlength="2" data-expect="UF" data-case="Estado / billing_address_state">
+    <label for="ref">Ponto de referência</label><input id="ref" name="endereco_referencia" data-expect="Texto curto" data-case="Ponto de referência">
+  </form>
+  <form>
+    <h2>Endereço de entrega</h2>
+    <label for="cep2">CEP</label><input id="cep2" name="entrega[cep]" data-expect="CEP" data-case="CEP (entrega)">
+    <label for="num2">Nº</label><input id="num2" name="entrega[numero]" data-expect="Número do endereço" data-case="Nº (entrega)">
+    <label for="cid2">Município</label><input id="cid2" name="entrega[municipio]" data-expect="Cidade" data-case="Município (entrega)">
+    <label for="pais">País</label><input id="pais" name="entrega[pais]" autocomplete="country-name" data-expect="País (ISO 3166)" data-case="País">
+  </form>
+  <script src="../../extension/infer.js"></script>
+  <script src="../../extension/meta.js"></script>
+  <script src="../measure.js"></script>
+</body></html>

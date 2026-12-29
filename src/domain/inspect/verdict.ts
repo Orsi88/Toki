@@ -7,7 +7,7 @@ export type Check = { label: string; tone: Tone; detail: string; calc?: boolean 
 export type Verdict = { input: string; title: string; tone: Tone; summary: string; checks: Check[]; calc?: string }
 
 // Conferências que são conta (algoritmo verificável), não regra de negócio.
-export const CALC_LABELS = new Set(['Dígitos verificadores', 'Luhn', 'CRC16', 'DV geral', 'EAN-13', 'EAN-8', 'UPC-A'])
+export const CALC_LABELS = new Set(['Dígitos verificadores', 'Luhn', 'CRC16', 'DV geral', 'EAN-13', 'EAN-8', 'UPC-A', 'Soma ponderada', 'ISBN', 'Dígito verificador', 'Na tabela vigente', 'Origem (tabela A)', 'Tributação (tabela B)'])
 export type Labels = { ok: string; bad: string; warn: string }
 export type Outcome = { verdicts: Verdict[]; error?: string }
 

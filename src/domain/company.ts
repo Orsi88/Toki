@@ -12,8 +12,8 @@ export type CompanyHelpers = {
   ufs: string[]
 }
 
-const PREFIX = ['Horizonte', 'Aurora', 'Vale Verde', 'Nova Era', 'Atlântica', 'Pioneira', 'Ipê', 'Sol Nascente', 'Cerrado', 'Mar Azul', 'Serra Alta', 'Brisa', 'Raiz', 'Farol', 'Jequitibá']
-const ACTIVITY: [string, string][] = [
+export const PREFIX = ['Horizonte', 'Aurora', 'Vale Verde', 'Nova Era', 'Atlântica', 'Pioneira', 'Ipê', 'Sol Nascente', 'Cerrado', 'Mar Azul', 'Serra Alta', 'Brisa', 'Raiz', 'Farol', 'Jequitibá']
+export const ACTIVITY: [string, string][] = [
   ['Soluções em Tecnologia', 'Tech'],
   ['Comércio de Alimentos', 'Alimentos'],
   ['Serviços Médicos', 'Saúde'],

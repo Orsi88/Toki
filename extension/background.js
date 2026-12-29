@@ -1,8 +1,10 @@
 // Recebe a captura revisada e abre o Toki com ela no fragmento da URL (#/massa?captura=...).
 // Sem endpoint local nem segredo: o fragmento não vai a servidor e o Toki só aplica depois da confirmação.
-importScripts('infer.js')
+// Chrome, Edge, Opera, Brave e Safari rodam este arquivo como service worker e carregam as dependências aqui.
+// O Firefox roda como página de fundo (manifest background.scripts), que já carrega infer.js e fill.js antes.
+if (typeof importScripts === 'function') importScripts('infer.js', 'fill.js')
 
-const DEFAULT_URL = 'http://localhost:5173/'
+const DEFAULT_URL = 'https://toki.observer/'
 
 async function tokiUrl() {
   const { tokiUrl: saved } = await chrome.storage.local.get('tokiUrl')
@@ -20,6 +22,11 @@ async function open(payload) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message?.type === 'toki:file-hook' && sender.tab?.id !== undefined) {
+    chrome.scripting.executeScript({ target: { tabId: sender.tab.id, frameIds: [sender.frameId ?? 0] }, world: 'MAIN', func: TokiFill.fileHook })
+      .then(() => reply({ ok: true }), (error) => reply({ ok: false, error: error.message }))
+    return true
+  }
   if (message?.type === 'toki:send' && message.payload?.source === 'toki-browser-extension') {
     open(message.payload).then(() => reply({ ok: true }), (error) => reply({ ok: false, error: error.message }))
     return true

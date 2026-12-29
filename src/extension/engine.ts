@@ -52,6 +52,7 @@ const BY_MIME: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'XLSX',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PPTX',
   'application/msword': 'DOC', 'application/vnd.ms-excel': 'XLS',
+  'application/x-ofx': 'OFX',
 }
 const MIME: Record<string, string> = Object.fromEntries(Object.entries(BY_MIME).filter(([mime]) => !mime.endsWith('*')).map(([mime, ext]) => [ext, mime]))
 

@@ -31,6 +31,8 @@ export function padToSize(bytes: Uint8Array, extension: string, target: number):
   if (ext === 'PDF') return padPdf(bytes, extra)
   if (ext === 'WAV' || ext === 'AVI') return padRiff(bytes, extra)
   if (ZIP_KINDS.has(ext)) return padZip(bytes, ext, extra)
+  // CNAB: cada linha tem 240 posições; o tamanho vem da quantidade de títulos (files.ts), não de enchimento.
+  if (ext === 'REM' || ext === 'RET') return bytes
   // Texto (TXT, CSV, EML...) e os simulados: bytes a mais no fim não mudam o que eles são.
   return join([bytes, filler(extra)])
 }

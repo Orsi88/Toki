@@ -54,6 +54,14 @@ export function FilesPage({
     imgProp: String(config.imgProp || 'Horizontal'),
     imgQual: Number(config.imgQual ?? 80),
     imgExif: String(config.imgExif || 'Sem EXIF'),
+    ofxVersao: String(config.ofxVersao || '1.0.2 (SGML)'),
+    ofxConta: String(config.ofxConta || 'Conta corrente'),
+    ofxQtd: Number(config.ofxQtd ?? 20),
+    ofxDias: Number(config.ofxDias ?? 30),
+    ofxDefeito: String(config.ofxDefeito || 'Nenhum'),
+    cnabBanco: String(config.cnabBanco || 'Sortear'),
+    cnabQtd: Number(config.cnabQtd ?? 20),
+    cnabDefeito: String(config.cnabDefeito || 'Nenhum'),
   }), [config, folderMode, folderName, selected])
   const error = validateFileRequest(request)
   const folded = filter.trim().toLocaleLowerCase('pt-BR').replace(/^\./, '')
@@ -88,6 +96,8 @@ export function FilesPage({
     _png: selected.includes('PNG'),
     _gif: selected.includes('GIF'),
     _jpg: selected.includes('JPG') || selected.includes('JPEG'),
+    _ofx: selected.includes('OFX'),
+    _cnab: selected.includes('REM') || selected.includes('RET'),
   }
 
   function reset() {
@@ -133,7 +143,7 @@ export function FilesPage({
           onChange={(event) => setFilter(event.target.value)}
         />
         <div className="group-grid">
-          {FAM.map((family: { n: string; exts: string[] }) => {
+          {FAM.map((family: { n: string; exts: string[]; soon?: string[] }) => {
             const exts = family.exts.filter((ext) => !folded || ext.toLocaleLowerCase('pt-BR').includes(folded))
             if (!exts.length) return null
             return (
@@ -148,6 +158,11 @@ export function FilesPage({
                       onClick={() => setSelected((current) => current.includes(ext) ? current.filter((item) => item !== ext) : [...current, ext])}
                     >
                       {ext}
+                    </button>
+                  ))}
+                  {folded ? null : family.soon?.map((label) => (
+                    <button key={label} type="button" className="soon" disabled title="Em breve">
+                      {label} · em breve
                     </button>
                   ))}
                 </div>

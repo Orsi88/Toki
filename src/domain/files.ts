@@ -4,6 +4,8 @@ import { buildDocument } from './documents.ts'
 import { sha256 } from './export.ts'
 import { mediaRequestError, realMedia, type MediaRequest } from './media.ts'
 import { padToSize } from './padding.ts'
+import { buildOfx } from './ofx.ts'
+import { buildCnab, cnabCountForSize } from './cnab.ts'
 
 // Tudo é montado na memória do navegador, e o JSZip não escreve ZIP64.
 export const FILE_BYTE_LIMIT = 1024 ** 3
@@ -21,6 +23,16 @@ export type FileRequest = MediaRequest & {
   unid: string
   /** Estrutura real, Truncado e Extensão divergente: cresce até tam/unid sem deixar de abrir (Simulado e Corrompido sempre usam o tamanho). */
   tamFixo?: boolean
+  /** OFX: versão, conta, transações, período em dias e o defeito de propósito. */
+  ofxVersao?: string
+  ofxConta?: string
+  ofxQtd?: number
+  ofxDias?: number
+  ofxDefeito?: string
+  /** CNAB 240 de cobrança (.REM remessa, .RET retorno): banco, quantidade de títulos e o defeito de propósito. */
+  cnabBanco?: string
+  cnabQtd?: number
+  cnabDefeito?: string
   conteudo: string
   real: string
   qtd: number
@@ -147,6 +159,13 @@ async function realBytes(extension: string, seed: number, name: string, request:
   const media = await realMedia(ext, request)
   if (media) return media
   if (ext === 'TXT') return textBytes('Toki\nArquivo de texto para teste de upload.\n')
+  if (ext === 'OFX') return textBytes(buildOfx(rng(seed), { version: request.ofxVersao ?? '1.0.2 (SGML)', account: request.ofxConta ?? 'Conta corrente', count: Number(request.ofxQtd ?? 20), days: Number(request.ofxDias ?? 30), defect: request.ofxDefeito ?? 'Nenhum', today: new Date() }))
+  if (ext === 'REM' || ext === 'RET') {
+    // Com tamanho definido, o CNAB cresce em títulos inteiros (dois registros por título), porque não tem onde pôr enchimento.
+    const target = request.tamFixo ? targetBytes(request) * (request.conteudo === 'Truncado' ? 1.5 : 1) : 0
+    const count = target ? cnabCountForSize(target) : Number(request.cnabQtd ?? 20)
+    return textBytes(buildCnab(rng(seed), { kind: ext === 'REM' ? 'remessa' : 'retorno', bank: request.cnabBanco ?? 'Sortear', count, defect: request.cnabDefeito ?? 'Nenhum', today: new Date() }))
+  }
   if (ext === 'EML') {
     return textBytes('From: teste@exemplo.com.br\r\nTo: qa@exemplo.com.br\r\nSubject: Toki\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nCorpo ficticio para teste.\r\n')
   }
@@ -195,6 +214,7 @@ function magic(extension: string) {
   if (ext === 'JPG' || ext === 'JPEG') return Uint8Array.from([0xff, 0xd8, 0xff])
   if (ext === 'GIF') return textBytes('GIF89a')
   if (ext === 'WAV' || ext === 'AVI') return textBytes('RIFF')
+  if (ext === 'OFX') return textBytes('OFXHEADER:100\n')
   if (['ZIP', 'DOCX', 'XLSX', 'PPTX', 'ODT', 'ODS', 'ODP'].includes(ext)) return Uint8Array.from([0x50, 0x4b, 0x03, 0x04])
   return textBytes('')
 }

@@ -1,3 +1,5 @@
+import { looksLikeOfx, ofxChecks } from '../ofx.ts'
+import { cnabChecks, looksLikeCnab } from '../cnab.ts'
 import JSZip from 'jszip'
 import { PDFDict, PDFDocument, PDFStream } from 'pdf-lib'
 import { sha256 } from '../export.ts'
@@ -28,7 +30,8 @@ const EXPECTED: Record<string, string[]> = {
   ODT: ['odt'], ODS: ['ods'], ODP: ['odp'], JAR: ['jar'], APK: ['apk'], GADGET: ['zip'],
   DOC: ['ole'], XLS: ['ole'], PPT: ['ole'], MSG: ['ole'], MSI: ['ole'], MSP: ['ole'],
   EXE: ['exe'], DLL: ['exe'], SCR: ['exe'], COM: ['exe'], PIF: ['exe'], CPL: ['exe'], SYS: ['exe'],
-  TXT: ['text'], CSV: ['text'], LOG: ['text'], MD: ['text'], JSON: ['text'], XML: ['text'], HTML: ['text'], HTM: ['text'],
+  OFX: ['ofx'], QFX: ['ofx'], REM: ['cnab'], RET: ['cnab'],
+  TXT: ['text', 'cnab'], CSV: ['text'], LOG: ['text'], MD: ['text'], JSON: ['text'], XML: ['text'], HTML: ['text'], HTM: ['text'],
   SVG: ['text'], EML: ['text'], YAML: ['text'], YML: ['text'], SQL: ['text'], BAT: ['text'], CMD: ['text'], VBS: ['text'],
   JS: ['text'], PS1: ['text'], HTA: ['text'], REG: ['text'], APPLICATION: ['text'], RTF: ['rtf'],
 }
@@ -37,7 +40,7 @@ const KIND_LABEL: Record<string, string> = {
   pdf: 'PDF', png: 'PNG', jpeg: 'JPEG', gif: 'GIF', bmp: 'BMP', webp: 'WebP', wav: 'WAV', avi: 'AVI', mp3: 'MP3', mp4: 'MP4/MOV',
   zip: 'ZIP', docx: 'Word (DOCX)', xlsx: 'Excel (XLSX)', pptx: 'PowerPoint (PPTX)', odt: 'OpenDocument texto', ods: 'OpenDocument planilha',
   odp: 'OpenDocument apresentação', jar: 'Java (JAR)', apk: 'Android (APK)', rar: 'RAR', '7z': '7-Zip', gzip: 'GZIP',
-  ole: 'Office antigo / OLE', encrypted: 'Office com senha (criptografado)', exe: 'Executável Windows (PE)', elf: 'Executável Linux (ELF)', rtf: 'RTF', text: 'Texto', binary: 'Binário desconhecido', empty: 'Vazio',
+  ole: 'Office antigo / OLE', encrypted: 'Office com senha (criptografado)', exe: 'Executável Windows (PE)', elf: 'Executável Linux (ELF)', rtf: 'RTF', ofx: 'OFX (extrato)', cnab: 'CNAB 240', text: 'Texto', binary: 'Binário desconhecido', empty: 'Vazio',
 }
 
 const ascii = (bytes: Uint8Array, start: number, end: number) => String.fromCharCode(...bytes.subarray(start, Math.min(end, bytes.length)))
@@ -581,7 +584,15 @@ export async function inspectFile(file: InFile): Promise<Verdict> {
   else if (kind === 'exe') structure.push(...inspectExe(bytes))
   else if (kind === 'elf') structure.push(bad('Conteúdo ativo', 'Executável Linux (ELF).'))
   else if (kind === 'rtf') structure.push(...inspectRtf(bytes))
-  else if (kind === 'text') structure.push(...inspectText(bytes, extension))
+  else if (kind === 'text' && looksLikeOfx(latin1(bytes.subarray(0, 2048)))) {
+    kind = 'ofx'
+    let text: string
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { text = latin1(bytes) }
+    structure.push(...ofxChecks(text))
+  } else if (kind === 'text' && looksLikeCnab(latin1(bytes.subarray(0, 2048)))) {
+    kind = 'cnab'
+    structure.push(...cnabChecks(latin1(bytes)))
+  } else if (kind === 'text') structure.push(...inspectText(bytes, extension))
   else if (['rar', '7z', 'gzip'].includes(kind)) structure.push(warn('Estrutura', `${KIND_LABEL[kind]}: assinatura reconhecida; o conteúdo não é aberto aqui.`))
   else structure.push(warn('Estrutura', 'Conteúdo binário sem assinatura conhecida: não dá para conferir a estrutura.'))
   checks.push(ok('Tipo real', `Pelo conteúdo, é ${KIND_LABEL[kind] ?? kind}.`))

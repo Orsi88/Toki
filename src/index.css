@@ -346,6 +346,7 @@ html[data-theme="dark"] .hero-start:hover { background: rgba(33, 31, 32, .85); }
   padding: 6px 10px;
 }
 .chips button { border-radius: 999px; }
+.chips button.soon { border-style: dashed; cursor: default; }
 .primary { font-weight: 600; }
 .chips button, .seg button, .presets button, .ghost, .primary, .row-actions button {
   border-radius: var(--radius-control); border: 1px solid transparent; padding: 9px 14px; text-decoration: none;
